@@ -141,6 +141,14 @@
     .stoplinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .stoplinks a { font-size: 12px; line-height: 18px; font-weight: 700; text-decoration: none; background: #eef4f3; color: #095f69; padding: 2px 8px; border-radius: 6px; }
     .stoplinks a:hover { background: #dcebe9; }
+    details.todo { margin-top: 6px; border-radius: 8px; background: #fff8ec; border: 1px solid #f1dfb8; }
+    details.todo > summary { cursor: pointer; list-style: none; padding: 4px 10px; font-size: 13px; font-weight: 700; color: #7a4d0b; }
+    details.todo > summary::-webkit-details-marker { display: none; }
+    details.todo > summary::after { content: " ▾"; }
+    details.todo[open] > summary::after { content: " ▴"; }
+    details.todo ul { margin: 0; padding: 0 12px 8px 30px; font-size: 14px; line-height: 21px; }
+    [dir="rtl"] details.todo ul { padding: 0 30px 8px 12px; }
+    details.todo li { margin-bottom: 4px; }
     .gm { display: inline-flex; margin-top: 8px; font-size: 13px; font-weight: 700; text-decoration: none; background: #e8eaff; color: #303a9e; padding: 4px 10px; border-radius: 8px; }
     .gm:hover { background: #d9dcff; }
 
@@ -390,7 +398,7 @@
         lenTitle: 'Why 8 nights? Compare trip lengths', lenSub: 'We cut the extra days that were not needed. Vienna needs ~3 days, Prague ~3 days + New Year\'s Eve.',
         staysTitle: 'Where we sleep · check-in and check-out', staysSub: 'Changes with the plan you pick above. Prices are real (Hostelworld / Airbnb, 3 Dec). Book with free cancellation.',
         nights: 'nights', checkin: 'Check-in', checkout: 'Check-out', area: 'Area', hotel: 'Booked hostel', address: 'Address', conf: 'Confirmation', price: 'Price', notBooked: 'Not booked yet', toBook: 'To book', realPrice: 'Real price · 3 Dec', est: 'Estimate', topPick: 'Top pick', altPick: 'Backup options', openHw: 'Open on Hostelworld ↗', openAb: 'Open on Airbnb ↗', note: 'Note',
-        allDays: 'All days', day: 'Day', gmaps: 'Open this day in Google Maps ↗', linksTitle: '🔗 Useful links', mapPin: '📍 Map', routeFrom: '🧭 Route from previous stop',
+        allDays: 'All days', day: 'Day', gmaps: 'Open this day in Google Maps ↗', linksTitle: '🔗 Useful links', todo: '👉 What to do here', mapPin: '📍 Map', routeFrom: '🧭 Route from previous stop',
         mapNote: 'Numbers = order of visits. Lines are straight between stops; use the Google Maps button for real walking or transit directions. 📷 = photo spot.',
         budgetTitle: 'Budget (solo)', budgetSub: '✓ = real price found on 3 Dec. Others are estimates.',
         sightsTitle: 'Show sights and ticket prices', thSight: 'Sight / ticket', thCity: 'City', thPrice: 'Price (approx.)',
@@ -419,7 +427,7 @@
         lenTitle: 'ليه ٨ ليالي؟ قارن مدة الرحلة', lenSub: 'شيلنا الأيام الزيادة اللي مش محتاجينها. فيينا محتاجة ~٣ أيام، وبراغ ~٣ أيام + ليلة رأس السنة.',
         staysTitle: 'هننام فين · الدخول والخروج', staysSub: 'بتتغير حسب الخطة اللي فوق. الأسعار حقيقية (Hostelworld / Airbnb، ٣ ديسمبر). احجز بإلغاء مجاني.',
         nights: 'ليالي', checkin: 'تسجيل الدخول', checkout: 'تسجيل الخروج', area: 'المنطقة', hotel: 'الهوستيل المحجوز', address: 'العنوان', conf: 'رقم الحجز', price: 'السعر', notBooked: 'لسه متحجزش', toBook: 'محتاج حجز', realPrice: 'سعر حقيقي · ٣ ديسمبر', est: 'تقديري', topPick: 'الاختيار الأول', altPick: 'اختيارات احتياطي', openHw: 'افتح على Hostelworld ↗', openAb: 'افتح على Airbnb ↗', note: 'ملحوظة',
-        allDays: 'كل الأيام', day: 'يوم', gmaps: 'افتح اليوم ده على خرائط جوجل ↗', linksTitle: '🔗 لينكات مفيدة', mapPin: '📍 الخريطة', routeFrom: '🧭 الطريق من المحطة اللي قبلها',
+        allDays: 'كل الأيام', day: 'يوم', gmaps: 'افتح اليوم ده على خرائط جوجل ↗', linksTitle: '🔗 لينكات مفيدة', todo: '👉 تعمل إيه هنا', mapPin: '📍 الخريطة', routeFrom: '🧭 الطريق من المحطة اللي قبلها',
         mapNote: 'الأرقام = ترتيب الزيارة. الخطوط مستقيمة بين الأماكن؛ استخدم زرار خرائط جوجل للطريق الحقيقي. 📷 = مكان تصوير.',
         budgetTitle: 'الميزانية (لوحدك)', budgetSub: '✓ = سعر حقيقي اتشاف يوم ٣ ديسمبر. الباقي تقديري.',
         sightsTitle: 'اعرض أسعار المزارات والتذاكر', thSight: 'المزار / التذكرة', thCity: 'المدينة', thPrice: 'السعر (تقريبي)',
@@ -844,6 +852,842 @@
       ], note: ['You chose shared dorm beds, so these are only for comparison.', 'إنت اخترت سرير مشترك، فدول للمقارنة بس.'] }
     ];
 
+    // What to do at each place: [regex on English title, [[en, ar], ...]]
+    var placeGuide = [
+["St\\. Barbara's Church", [["Walk along Barborská street: baroque statues on one side, a view over the valley on the other.", "امشي في شارع Barborská: تماثيل باروك من ناحية، ومنظر الوادي من الناحية التانية."], ["St. Barbara's is a huge Gothic cathedral with tent-like roofs, built by the town's silver miners: inside, look for the miners painted on the walls.", "سانت باربرا كاتدرائية قوطية ضخمة بسقوف شكلها خيم، بناها عمال مناجم الفضة: جوه دور على رسومات عمال المناجم على الحيطان."], ["Then wander the small old town back towards the station; the combined ticket from Sedlec covers the cathedral.", "وبعدين لف في البلد القديمة الصغيرة وانت راجع للمحطة؛ التذكرة المجمعة من سيدليتس بتغطي الكاتدرائية."]]],
+[
+"South Tower",
+[
+[
+"343 spiral steps, no lift. Go slowly; it is narrow and two-way.",
+"٣٤٣ سلمة لولبية، مفيش أسانسير. اطلع بالراحة؛ السلم ضيق والناس طالعة ونازلة."
+],
+[
+"At the top: the tower keeper's room and small windows over the old town roofs, the Hofburg and the Prater wheel.",
+"فوق: أوضة حارس البرج وشبابيك صغيرة على سطوح المدينة القديمة، هوفبورغ وعجلة براتر."
+],
+[
+"Look down on the cathedral's coloured tile roof: you can see the double-headed eagle made of tiles.",
+"بص تحت على سقف الكاتدرائية الملون: هتشوف النسر أبو راسين معمول من البلاط."
+]
+]
+],
+[
+"St\\. Stephen's Cathedral",
+[
+[
+"Outside: walk around to see the coloured tile roof. Classic photo: from Stock-im-Eisen-Platz with the cathedral reflected in the glass Haas-Haus.",
+"من برة: لف حواليها عشان تشوف السقف البلاط الملون. الصورة المشهورة: من ميدان Stock-im-Eisen والكاتدرائية منعكسة في إزاز مبنى Haas-Haus."
+],
+[
+"Inside (back part free): look at the stone pulpit; under its stairs the builder carved himself looking out of a window (the 'window watcher').",
+"جوه (الجزء اللي ورا ببلاش): بص على المنبر الحجر؛ تحت سلمه النحات حفر نفسه بيبص من شباك ('الراجل اللي في الشباك')."
+],
+[
+"Christmas market on Stephansplatz around the cathedral: lights and stalls, good for a first warm Kinderpunsch.",
+"سوق الكريسماس في ميدان ستيفان حوالين الكاتدرائية: أنوار وأكشاك، مكان حلو لأول كيندر بونش سخن."
+],
+[
+"On 24 Dec there are services: be quiet, no flash, and don't walk around during Mass.",
+"يوم ٢٤ فيه صلوات: خليك هادي، من غير فلاش، ومتلفش جوه وقت القداس."
+]
+]
+],
+[
+"Graben",
+[
+[
+"Graben: look up at the giant chandelier Christmas lights; best photo from the middle of the street looking towards St. Stephen's.",
+"جرابن: بص لفوق على أنوار الكريسماس اللي شكلها نجف ضخم؛ أحلى صورة من نص الشارع وانت باصص ناحية ستيفان."
+],
+[
+"In the middle stands the baroque Plague Column (1693), built after the plague ended. Walk around it.",
+"في النص عمود الطاعون الباروك (١٦٩٣)، اتبنى بعد ما الطاعون خلص. لف حواليه."
+],
+[
+"Peek into St. Peter's Church just off Graben: small, golden baroque, free to enter.",
+"خش كنيسة القديس بطرس اللي جنب جرابن: صغيرة، باروك ودهب، والدخول ببلاش."
+],
+[
+"Turn into Kohlmarkt: the street ends at the green Hofburg dome, a perfect straight-line photo. Demel's cake windows are at No. 14.",
+"ادخل كولماركت: الشارع بيخلص عند قبة هوفبورغ الخضرا، صورة خط مستقيم تحفة. فتارين حلويات ديميل في رقم ١٤."
+]
+]
+],
+[
+"Michaelerplatz",
+[
+[
+"Stand back on the square facing St. Michael's Gate: the dome lights up after sunset; this is the 'wow' shot.",
+"اقف بعيد شوية في الميدان قدام بوابة ميخائيل: القبة بتنور بعد الغروب؛ دي صورة الواو."
+],
+[
+"In the centre are open Roman ruins under the square: look over the railing.",
+"في نص الميدان آثار رومانية مكشوفة تحت الأرض: بص من فوق السور."
+],
+[
+"Walk through the gate into the inner courtyard (In der Burg) and on to Heldenplatz: free, lit and quiet at night.",
+"اعدي من البوابة للساحة الداخلية (In der Burg) وكمل لميدان الأبطال: ببلاش، منور وهادي بالليل."
+],
+[
+"Horse carriages wait here: nice for photos; if you ride, agree the price first.",
+"عربيات الحصان بتستنى هنا: حلوة للصور؛ لو هتركب اتفق على السعر الأول."
+]
+]
+],
+[
+"Hundertwasser",
+[
+[
+"Colourful wavy building with trees growing out of the balconies. People live there: outside only.",
+"مبنى ملون ومموج والشجر طالع من البلكونات. ناس ساكنة فيه: من برة بس."
+],
+[
+"Best photo from the corner across the street, so you get both sides and the onion-shaped towers.",
+"أحلى صورة من الناصية اللي قدامه، عشان تاخد الجنبين والأبراج اللي شكلها بصلة."
+],
+[
+"Across the road, Hundertwasser Village: crooked floors, small shops and a famous colourful toilet.",
+"قدامه في الشارع Hundertwasser Village: أرضيات معووجة، محلات صغيرة وحمام ملون مشهور."
+],
+[
+"Spend 20–30 min, then take tram O towards the Belvedere.",
+"اقعد ٢٠–٣٠ دقيقة، وبعدين ترام O للبلفيدير."
+]
+]
+],
+[
+"Belvedere",
+[
+[
+"Go straight to the first floor for Klimt's 'The Kiss' (gold painting). Early = fewer people in front of it.",
+"اطلع على طول الدور الأول لـ'القبلة' بتاعة كليمت (اللوحة الدهب). بدري = ناس أقل قدامها."
+],
+[
+"Also look for Napoleon crossing the Alps by Jacques-Louis David and the views from the windows over the garden to the city.",
+"دور كمان على لوحة نابليون وهو بيعدي جبال الألب لجاك لوي ديفيد، والمنظر من الشبابيك على الجنينة والمدينة."
+],
+[
+"Outside: the palace reflected in the big pond by the south entrance; then walk down the garden for the view back up.",
+"برة: القصر منعكس في البحيرة الكبيرة جنب المدخل الجنوبي؛ وبعدين انزل في الجنينة وبص وراك لفوق."
+],
+[
+"Christmas market in front of the Upper Belvedere (open until 31 Dec).",
+"سوق كريسماس قدام البلفيدير العلوي (فاتح لحد ٣١ ديسمبر)."
+]
+]
+],
+[
+"Jumu",
+[
+[
+"Vienna's main mosque, with its minaret next to the Danube. Arrive 20–30 min early: Fridays are full.",
+"المسجد الرئيسي في فيينا، ومئذنته جنب الدانوب. وصل قبلها بـ٢٠–٣٠ دقيقة: الجمعة بيبقى زحمة."
+],
+[
+"Wudu area inside; take off shoes at the entrance. Warm socks help in winter.",
+"مكان الوضوء جوه؛ اقلع الجزمة عند المدخل. شراب تقيل بيفرق في الشتا."
+],
+[
+"After the prayer walk 5 min to the New Danube for a quiet river view, then lunch nearby.",
+"بعد الصلاة امشي ٥ دقايق لنهر الدانوب الجديد لمنظر هادي، وبعدين اتغدى قريب."
+]
+]
+],
+[
+"Riesenrad",
+[
+[
+"The 1897 giant wheel with red wooden cabins, famous from the film 'The Third Man'. One turn takes about 15 min.",
+"العجلة العملاقة من ١٨٩٧ بالكابينات الخشب الحمرا، مشهورة من فيلم 'الرجل الثالث'. اللفة حوالي ١٥ دقيقة."
+],
+[
+"Stand at the window facing the city centre (west) for the sunset light over the rooftops and St. Stephen's.",
+"اقف عند الشباك اللي ناحية وسط البلد (الغرب) عشان نور الغروب على السطوح وستيفان."
+],
+[
+"Before or after: walk around the Prater amusement park lights and the winter stalls at the wheel's square.",
+"قبل أو بعد: لف في أنوار ملاهي براتر والأكشاك الشتوية في ميدان العجلة."
+]
+]
+],
+[
+"Danube Canal",
+[
+[
+"Both canal walls are a legal graffiti zone: huge colourful street art, changes every week.",
+"حيطان القناة الاتنين منطقة جرافيتي قانونية: رسومات ضخمة وملونة وبتتغير كل أسبوع."
+],
+[
+"Walk along the water from Schwedenplatz; at blue hour the bridges and buildings light up on the water.",
+"امشي جنب المية من Schwedenplatz؛ وقت الساعة الزرقا الكباري والمباني بتنور على المية."
+],
+[
+"Good place for street photography and a slow walk to dinner.",
+"مكان حلو لتصوير الشارع وتمشية على رواقة لحد العشا."
+]
+]
+],
+[
+"Schönbrunn Palace · morning",
+[
+[
+"Enter the big yellow front courtyard (free) and walk straight through to the garden side.",
+"خش الساحة الصفرا الكبيرة اللي قدام (ببلاش) وامشي على طول لناحية الجنينة."
+],
+[
+"Garden: long straight paths, the Neptune Fountain at the end and the Gloriette on the hill behind it.",
+"الجنينة: ممرات طويلة مستقيمة، نافورة نبتون في الآخر والغلورييت فوق التل وراها."
+],
+[
+"Christmas market in front of the palace: warm drinks, roasted chestnuts, crafts. Ask for Kinderpunsch (no alcohol).",
+"سوق كريسماس قدام القصر: مشروبات سخنة، أبو فروة مشوي، حرف يدوية. اطلب كيندر بونش (من غير كحول)."
+],
+[
+"Toilets are in the courtyard visitor area: use them before the uphill walk.",
+"الحمامات في منطقة الزوار في الساحة: ادخلها قبل الطلعة."
+]
+]
+],
+[
+"Gloriette",
+[
+[
+"Take the zig-zag path up behind the Neptune Fountain (~15 min).",
+"اطلع الممر المتعرج اللي ورا نافورة نبتون (~١٥ دقيقة)."
+],
+[
+"From the top: the palace below with Vienna's skyline behind it, the classic Schönbrunn photo.",
+"من فوق: القصر تحت ووراه سما فيينا، دي صورة شونبرون المشهورة."
+],
+[
+"Café Gloriette inside the arches: good for a warm drink with the view (the roof terrace may be closed in winter).",
+"كافيه Gloriette جوه الأقواس: حلو لمشروب سخن مع المنظر (السطح ممكن يكون مقفول في الشتا)."
+]
+]
+],
+[
+"Schönbrunn palace tour|Palace inside",
+[
+[
+"Imperial Tour = 22 rooms (~40 min), Grand Tour = 40 rooms (~1 h). Audio guide included.",
+"Imperial Tour = ٢٢ أوضة (~٤٠ دقيقة)، Grand Tour = ٤٠ أوضة (~ساعة). الأوديو جايد معاها."
+],
+[
+"See Franz Joseph's and Empress Sisi's rooms, and the Hall of Mirrors where Mozart played aged 6.",
+"هتشوف أوض فرانز جوزيف والإمبراطورة سيسي، وقاعة المرايات اللي موتسارت عزف فيها وهو عنده ٦ سنين."
+],
+[
+"Book a time slot online; no photos inside the rooms.",
+"احجز ميعاد أونلاين؛ التصوير ممنوع جوه الأوض."
+]
+]
+],
+[
+"Hofburg \\+ Heldenplatz",
+[
+[
+"Heldenplatz: two big horse statues (Prince Eugene and Archduke Charles) in front of the curved Neue Burg palace.",
+"ميدان الأبطال: تمثالين كبار على حصنة (الأمير أويجن والأرشيدوق كارل) قدام قصر النويه بورج المقوس."
+],
+[
+"Walk through the Burgtor gate to the Ring for the view back; the Volksgarten park is next to it.",
+"اعدي من بوابة Burgtor للرينج وبص وراك؛ وجنبها جنينة Volksgarten."
+],
+[
+"Optional inside: Sisi Museum + Imperial Apartments (paid, ~1 h) if you want more than the outside.",
+"اختياري جوه: متحف سيسي + الشقق الإمبراطورية (بفلوس، ~ساعة) لو عايز أكتر من البرة."
+]
+]
+],
+[
+"State Hall",
+[
+[
+"A huge baroque library hall: painted ceiling dome, about 200,000 old books on wooden shelves.",
+"قاعة مكتبة باروك ضخمة: سقف وقبة مرسومين، وحوالي ٢٠٠ ألف كتاب قديم على رفوف خشب."
+],
+[
+"Stand under the dome by the statue of Emperor Charles VI and look up: best photo is from one end of the hall.",
+"اقف تحت القبة جنب تمثال الإمبراطور كارل السادس وبص لفوق: أحلى صورة من آخر القاعة."
+],
+[
+"Quiet place, no flash. 30–45 min is enough. Warm and indoors.",
+"مكان هادي، من غير فلاش. ٣٠–٤٥ دقيقة كفاية. دافي وجوه."
+]
+]
+],
+[
+"Café Sacher",
+[
+[
+"Order the Original Sacher-Torte with unsweetened whipped cream ('mit Schlag') and a Melange (Viennese milk coffee) or hot chocolate.",
+"اطلب الساخر تورته الأصلية مع كريمة من غير سكر ('mit Schlag') وميلانج (قهوة فيينا باللبن) أو شوكولاتة سخنة."
+],
+[
+"Red velvet rooms, waiters in suits: take your time, no rush to leave.",
+"أوض قطيفة حمرا وجرسونات ببدل: خد وقتك، محدش هيستعجلك."
+],
+[
+"If the queue is long: buy a boxed Sachertorte at the Sacher shop next door, or go to Café Mozart opposite.",
+"لو الطابور طويل: اشتري ساخر تورته في علبة من محل ساخر اللي جنبه، أو روح Café Mozart اللي قدامه."
+]
+]
+],
+[
+"Albertina terrace",
+[
+[
+"Go up the stairs/escalator to the Albertina terrace (free): wide view over the Opera and the old city.",
+"اطلع السلم/السلم الكهربا لتراس الألبرتينا (ببلاش): منظر واسع على الأوبرا والمدينة القديمة."
+],
+[
+"Photo: the Opera with the street and trams in front; nice at the start of blue hour.",
+"صورة: الأوبرا والشارع والترام قدامها؛ حلوة مع بداية الساعة الزرقا."
+],
+[
+"Walk around the Opera building, then 10 min to Karlskirche.",
+"لف حوالين مبنى الأوبرا، وبعدين ١٠ دقايق لكارلسكيرشه."
+]
+]
+],
+[
+"Karlskirche",
+[
+[
+"Baroque church with a green dome and two big carved columns, right on Resselpark.",
+"كنيسة باروك بقبة خضرا وعمودين كبار منحوتين، على جنينة Resselpark."
+],
+[
+"Photo: stand on the far side of the pond, camera low, to get the full reflection. Tripod helps.",
+"صورة: اقف في الناحية التانية من البحيرة والكاميرا واطية، عشان تاخد الانعكاس كله. الترايبود بيساعد."
+],
+[
+"Wait until ~16:15–16:30 when the sky is deep blue and the church is lit.",
+"استنى لحد ~١٦:١٥–١٦:٣٠ لما السما تبقى زرقا غامقة والكنيسة منورة."
+]
+]
+],
+[
+"Rathausplatz Christmas",
+[
+[
+"Vienna's biggest Christmas market in front of the lit-up City Hall; the park trees are full of lights.",
+"أكبر سوق كريسماس في فيينا قدام مبنى البلدية المنور؛ وشجر الجنينة مليان أنوار."
+],
+[
+"Try: Kinderpunsch, roasted chestnuts (Maroni), baked potatoes, Kaiserschmarrn, chimney cake. Skip Bratwurst / Leberkäse (pork).",
+"جرب: كيندر بونش، أبو فروة (Maroni)، بطاطس مشوية، كايزرشمارن، الكيك الملفوف. ابعد عن Bratwurst / Leberkäse (خنزير)."
+],
+[
+"Return the mug at any stall to get your deposit back, or keep it as a souvenir.",
+"رجّع الكوباية لأي كشك وخد التأمين، أو خليها ذكرى."
+]
+]
+],
+[
+"State Opera · standing",
+[
+[
+"Standing tickets are very cheap: check wiener-staatsoper.at for how they are sold that day (online in the morning and/or at the standing-place box office before the show).",
+"تذاكر الوقوف رخيصة جدًا: شوف wiener-staatsoper.at إزاي بتتباع اليوم ده (أونلاين الصبح و/أو من شباك الوقوف قبل العرض)."
+],
+[
+"Tradition: tie a scarf on the railing to keep your spot, then you can leave your coat in the cloakroom.",
+"العادة: اربط كوفية على السور عشان تحجز مكانك، وبعدين سيب الجاكيت في الأمانات."
+],
+[
+"Smart-casual is fine. You can leave at the interval if you're tired: the building itself is the highlight.",
+"لبس شيك بسيط كفاية. تقدر تمشي في الاستراحة لو تعبت: المبنى نفسه هو الحتة الحلوة."
+]
+]
+],
+[
+"Powder Tower",
+[
+[
+"Start at the dark Gothic Powder Tower, the old city gate.",
+"ابدأ عند برج البارود القوطي الغامق، بوابة المدينة القديمة."
+],
+[
+"Walk Celetná street (the old Royal Route) straight to Old Town Square.",
+"امشي في شارع Celetná (طريق الملوك القديم) على طول لميدان المدينة القديمة."
+],
+[
+"In the square: the twin spiky towers of Týn Church, the Jan Hus statue, St. Nicholas Church, the big Christmas tree and market.",
+"في الميدان: برجين كنيسة تين المدببين، تمثال يان هوس، كنيسة القديس نيكولاس، شجرة الكريسماس الكبيرة والسوق."
+],
+[
+"Market food: trdelník, roasted chestnuts, hot chocolate are fine. The big ham on a spit and sausages are pork.",
+"أكل السوق: التردلنيك، أبو فروة، الشوكولاتة السخنة تمام. الهام الكبير على السيخ والسجق خنزير."
+]
+]
+],
+[
+"Astronomical Clock",
+[
+[
+"Every hour 09:00–23:00 the clock 'performs': the 12 apostles pass in the little windows and the skeleton rings the bell. It lasts under a minute.",
+"كل ساعة من ٩:٠٠ لـ٢٣:٠٠ الساعة 'بتعمل عرض': الحواريين الـ١٢ بيعدوا في الشبابيك الصغيرة والهيكل العظمي بيرن الجرس. أقل من دقيقة."
+],
+[
+"Be there 5 min before, stand a bit to the side for a clear view. Hold your phone and wallet: pickpockets love this crowd.",
+"كن هناك قبلها بـ٥ دقايق، واقف على جنب شوية عشان تشوف كويس. امسك موبايلك ومحفظتك: النشالين بيحبوا الزحمة دي."
+],
+[
+"After: walk the market lights around the square.",
+"بعدها: لف في أنوار السوق حوالين الميدان."
+]
+]
+],
+[
+"Old Town Hall Tower",
+[
+[
+"Take the lift up the Old Town Hall tower; walk around the outside gallery.",
+"اطلع بالأسانسير لبرج مبنى البلدية القديم؛ ولف في البلكونة اللي برة."
+],
+[
+"Best view: the Týn Church towers and the whole square with the Christmas market from above.",
+"أحلى منظر: أبراج كنيسة تين والميدان كله والسوق من فوق."
+],
+[
+"Go up ~20 min before sunset and stay until the lights come on.",
+"اطلع قبل الغروب بـ~٢٠ دقيقة وخليك لحد ما الأنوار تنور."
+]
+]
+],
+[
+"Old Town Bridge Tower",
+[
+[
+"Climb the Gothic tower at the Old Town end of Charles Bridge (~140 steps).",
+"اطلع البرج القوطي اللي في أول جسر تشارلز من ناحية المدينة القديمة (~١٤٠ سلمة)."
+],
+[
+"From the top: the whole bridge with its statues and Prague Castle behind, the best view of the bridge.",
+"من فوق: الجسر كله بتماثيله والقلعة وراه، أحلى منظر للجسر."
+],
+[
+"Sunset light hits the castle; stay for the lights.",
+"نور الغروب بيجي على القلعة؛ خليك لحد ما تنور."
+]
+]
+],
+[
+"Charles Bridge · blue|Charles Bridge · sunrise",
+[
+[
+"Before 08:00 the bridge is almost empty: walk it end to end and shoot the statues with the castle behind.",
+"قبل ٨:٠٠ الجسر بيبقى فاضي تقريبًا: امشيه من أوله لآخره وصور التماثيل والقلعة وراها."
+],
+[
+"Find the statue of St. John of Nepomuk: touch the shiny bronze plaque below it, people say it brings you back to Prague.",
+"دور على تمثال القديس يوحنا النيبوموكي: المس اللوحة البرونز اللامعة تحته، بيقولوا إنها بترجعك براغ تاني."
+],
+[
+"Blue hour: stand at the Old Town end and shoot towards the lit castle; tripod on the wall.",
+"الساعة الزرقا: اقف في أول الجسر من ناحية المدينة القديمة وصور ناحية القلعة المنورة؛ الترايبود على السور."
+]
+]
+],
+[
+"Charles Bridge \\+ Old Town",
+[
+[
+"Walk slowly across: 30 baroque statues, painters and musicians in the day.",
+"اعدي على رواقة: ٣٠ تمثال باروك، ورسامين وموسيقيين بالنهار."
+],
+[
+"Look down the river to the weir and the boats; the view back to the Old Town towers is great.",
+"بص على النهر ناحية الشلال الصغير والمراكب؛ والمنظر لورا على أبراج المدينة القديمة تحفة."
+],
+[
+"At the Malá Strana end, the two bridge towers frame the street up to St. Nicholas' green dome.",
+"في آخر الجسر ناحية مالا سترانا، برجين الجسر بيعملوا برواز للشارع لحد القبة الخضرا بتاعة القديس نيكولاس."
+]
+]
+],
+[
+"Nerudova",
+[
+[
+"Walk up Nerudova street and look for the old house signs instead of numbers: Two Suns, Golden Horseshoe, Red Eagle…",
+"اطلع شارع Nerudova ودور على علامات البيوت القديمة بدل الأرقام: الشمسين، حدوة الحصان الدهب، النسر الأحمر…"
+],
+[
+"At the castle main gate watch the guards; the bigger changing of the guard is at 12:00.",
+"عند بوابة القلعة الرئيسية اتفرج على الحراس؛ تغيير الحرس الكبير الساعة ١٢:٠٠."
+],
+[
+"St. Vitus Cathedral: the front part is free; with a ticket see the Mucha stained-glass window and the silver tomb of St. John of Nepomuk.",
+"كاتدرائية سانت فيتوس: الجزء اللي قدام ببلاش؛ وبالتذكرة تشوف شباك الزجاج الملون بتاع موخا والمقبرة الفضة."
+],
+[
+"Expect a short security check at the castle entrance; keep the bag small.",
+"فيه تفتيش أمني قصير عند مدخل القلعة؛ خلي الشنطة صغيرة."
+]
+]
+],
+[
+"Golden Lane",
+[
+[
+"Tiny colourful houses built into the castle wall, once homes of guards and craftsmen.",
+"بيوت صغيرة ملونة جوه سور القلعة، كانت بيوت حراس وصنايعية."
+],
+[
+"Franz Kafka worked in the blue house No. 22.",
+"فرانز كافكا كان بيكتب في البيت الأزرق رقم ٢٢."
+],
+[
+"Upstairs in the passage: the old armour and weapons collection. Included in the castle ticket.",
+"فوق في الممر: مجموعة الدروع والأسلحة القديمة. داخلة في تذكرة القلعة."
+]
+]
+],
+[
+"Strahov",
+[
+[
+"Two famous library halls (Theological and Philosophical): you look in from the doorway, you can't walk inside.",
+"قاعتين مكتبة مشهورين (اللاهوت والفلسفة): بتتفرج من الباب، مش بتدخل جوه."
+],
+[
+"Painted ceilings, old globes, thousands of leather books. A small photo fee may apply.",
+"سقوف مرسومة، كرات أرضية قديمة، آلاف الكتب الجلد. ممكن فيه رسوم صغيرة للتصوير."
+],
+[
+"Outside, walk to the viewpoint by the monastery garden: one of the best free views over all Prague.",
+"برة، امشي للإطلالة جنب جنينة الدير: من أحلى المناظر ببلاش على براغ كلها."
+]
+]
+],
+[
+"Petřín",
+[
+[
+"Walk up through the park (20–30 min) or take the funicular from Újezd if it is running.",
+"اطلع مشي في الجنينة (٢٠–٣٠ دقيقة) أو التلفريك الأرضي من Újezd لو شغال."
+],
+[
+"Petřín Lookout Tower looks like a mini Eiffel Tower: 299 steps, view over the castle, river and red roofs.",
+"برج إطلالة بيترين شبه برج إيفل صغير: ٢٩٩ سلمة، منظر على القلعة والنهر والسطوح الحمرا."
+],
+[
+"Next to it: the old Mirror Maze, short and fun.",
+"جنبه: متاهة المرايات القديمة، قصيرة وظريفة."
+]
+]
+],
+[
+"Seminary Garden",
+[
+[
+"A quiet slope on Petřín hill with a wide view of the castle and the city.",
+"منحدر هادي على تل بيترين بمنظر واسع على القلعة والمدينة."
+],
+[
+"Come 20 min before sunset; stay until the castle lights come on.",
+"تعالى قبل الغروب بـ٢٠ دقيقة؛ وخليك لحد ما أنوار القلعة تنور."
+]
+]
+],
+[
+"Lennon Wall",
+[
+[
+"A wall covered in colourful graffiti and messages of peace since the 1980s, in Malá Strana.",
+"حيطة مليانة جرافيتي ملون ورسايل سلام من التمانينات، في مالا سترانا."
+],
+[
+"Take your photo; only write or paint where signs allow it.",
+"خد صورتك؛ واكتب أو ارسم بس في الأماكن اللي اليافطات بتسمح بيها."
+],
+[
+"5 min away: the little bridge over the Čertovka canal, covered in love locks.",
+"على بعد ٥ دقايق: الكوبري الصغير على قناة Čertovka، مليان أقفال الحب."
+]
+]
+],
+[
+"Kampa",
+[
+[
+"Small island under Charles Bridge: the Čertovka canal and its old water wheel ('Prague's little Venice').",
+"جزيرة صغيرة تحت جسر تشارلز: قناة Čertovka والساقية القديمة ('فينيسيا براغ الصغيرة')."
+],
+[
+"See David Černý's giant crawling babies with faces like barcodes, by the Kampa Museum.",
+"شوف تماثيل الأطفال العملاقة الزاحفة بتاعة ديفيد تشيرني، جنب متحف كامبا."
+],
+[
+"Walk to the river bank: swans and a calm view of the bridge from below.",
+"امشي لحد شط النهر: بجع ومنظر هادي للجسر من تحت."
+]
+]
+],
+[
+"Josefov",
+[
+[
+"The old Jewish Quarter: the Old-New Synagogue (one of the oldest in Europe) and the richly decorated Spanish Synagogue.",
+"الحي اليهودي القديم: معبد Old-New (من أقدم المعابد في أوروبا) والمعبد الإسباني المزخرف."
+],
+[
+"Next to the Spanish Synagogue: the strange Franz Kafka statue (a small man riding an empty suit).",
+"جنب المعبد الإسباني: تمثال كافكا الغريب (راجل صغير راكب على بدلة فاضية)."
+],
+[
+"Walk Pařížská, the elegant shopping boulevard, down to the river. Jewish Museum sites are closed on Saturdays.",
+"امشي في Pařížská، شارع المحلات الشيك، لحد النهر. أماكن المتحف اليهودي مقفولة يوم السبت."
+]
+]
+],
+[
+"Rudolfinum",
+[
+[
+"The Rudolfinum is the grand neo-Renaissance concert hall on the river.",
+"الرودولفينوم قاعة الموسيقى الكبيرة على النهر."
+],
+[
+"Walk onto Mánes Bridge: a clear view of Prague Castle and Charles Bridge side by side.",
+"اطلع على كوبري Mánes: منظر واضح لقلعة براغ وجسر تشارلز جنب بعض."
+]
+]
+],
+[
+"Letná",
+[
+[
+"Climb the steps to the giant Metronome (where a huge Stalin statue once stood).",
+"اطلع السلم للمترونوم العملاق (مكان تمثال ستالين الضخم زمان)."
+],
+[
+"Walk a bit east along the edge for the famous view of the bridges lined up one after another over the river.",
+"امشي شوية ناحية الشرق على الحافة عشان المنظر المشهور للكباري ورا بعض على النهر."
+],
+[
+"Sunset behind the castle side; stay for the city lights.",
+"الغروب ناحية القلعة؛ وخليك لحد أنوار المدينة."
+]
+]
+],
+[
+"Vyšehrad",
+[
+[
+"The 'other' castle: old walls with wide views down the river, very few tourists.",
+"القلعة 'التانية': أسوار قديمة بمناظر واسعة على النهر، وسياح قليلين جدًا."
+],
+[
+"See the twin-towered Basilica of St. Peter and Paul and the cemetery next to it (Dvořák and Mucha are buried here).",
+"شوف كنيسة بطرس وبولس بالبرجين والمقابر اللي جنبها (دفوجاك وموخا مدفونين هنا)."
+],
+[
+"On the way down, look for the unusual Cubist houses near the river.",
+"وانت نازل، دور على البيوت التكعيبية الغريبة جنب النهر."
+]
+]
+],
+[
+"Riegrovy",
+[
+[
+"A park on a hill in Vinohrady with a view over the whole city to the castle.",
+"جنينة على تل في فينوهرادي بمنظر على المدينة كلها لحد القلعة."
+],
+[
+"At midnight people set off fireworks all over the city: you see them from above, away from the crush.",
+"نص الليل الناس بتولع صواريخ في كل حتة: هتشوفهم من فوق بعيد عن الزحمة."
+],
+[
+"Come by ~23:15 for a spot at the railing; bring a warm drink, gloves and a charged phone.",
+"تعالى ~٢٣:١٥ عشان مكان عند السور؛ خد مشروب سخن، جوانتي وموبايل مشحون."
+]
+]
+],
+[
+"Midnight on the bridge|main square",
+[
+[
+"Very crowded: keep phone and wallet in front zip pockets and agree a meeting point if you lose signal.",
+"زحمة جدًا: الموبايل والمحفظة في جيوب قدامية بسوستة، واتفق على مكان تتقابلوا فيه لو الشبكة وقعت."
+],
+[
+"People throw fireworks by hand: stay away from groups lighting them and protect your eyes.",
+"الناس بترمي صواريخ بإيديها: ابعد عن المجموعات اللي بتولع وخلي بالك من عينك."
+],
+[
+"Trams run all night: no need for a taxi after midnight.",
+"الترام شغال طول الليل: مش محتاج تاكسي بعد نص الليل."
+]
+]
+],
+[
+"Black light",
+[
+[
+"Black light theatre is a Prague speciality: actors in black make objects 'float' under UV light. No language needed.",
+"مسرح الضوء الأسود حاجة براغ مشهورة بيها: ممثلين لابسين أسود بيخلوا الحاجات 'تطير' تحت ضوء UV. مش محتاج لغة."
+],
+[
+"About 1–1.5 h. Middle rows give the best illusion. Buy on the theatre's own website, not from street sellers.",
+"حوالي ساعة لساعة ونص. الصفوف اللي في النص بتدي أحسن خدعة. اشتري من موقع المسرح نفسه، مش من بياعين الشارع."
+]
+]
+],
+[
+"Sedlec",
+[
+[
+"Sedlec Ossuary: a small chapel decorated with the bones of ~40,000 people: a huge bone chandelier and a family coat of arms made of bones.",
+"كنيسة العظام في سيدليتس: كنيسة صغيرة متزينة بعظام ~٤٠ ألف شخص: نجفة ضخمة من العظام وشعار عيلة معمول من العظام."
+],
+[
+"It is a place of burial: be quiet and follow the photo rules shown at the entrance.",
+"ده مكان دفن: خليك هادي والتزم بقواعد التصوير المكتوبة عند المدخل."
+],
+[
+"The combined ticket also covers the Cathedral of the Assumption across the street and St. Barbara's.",
+"التذكرة المجمعة بتغطي كمان كاتدرائية الصعود اللي قدامها وسانت باربرا."
+],
+[
+"St. Barbara's: walk along Barborská street (statues + valley view) to the Gothic cathedral with its tent-like roofs.",
+"سانت باربرا: امشي في شارع Barborská (تماثيل + منظر الوادي) لحد الكاتدرائية القوطية بسقوفها اللي شكلها خيم."
+]
+]
+],
+[
+"Lazebnický",
+[
+[
+"From Lazebnický bridge: the classic view of the river bend with the painted castle tower above. Best photo in town.",
+"من كوبري Lazebnický: المنظر المشهور لانحناءة النهر وبرج القلعة الملون فوق. أحلى صورة في البلد."
+],
+[
+"Walk the river path, then up to St. Vitus church for a view back over the roofs.",
+"امشي على ممر النهر، وبعدين اطلع لكنيسة سانت فيتوس لمنظر على السطوح."
+]
+]
+],
+[
+"Castle courtyards",
+[
+[
+"Enter through the castle gate; look into the bear moat (real bears live here, they may sleep in winter).",
+"خش من بوابة القلعة؛ بص في خندق الدببة (فيه دببة حقيقية عايشة هنا، ممكن تكون نايمة في الشتا)."
+],
+[
+"Walk through the courtyards with painted walls (the 'bricks' are painted on).",
+"امشي في الساحات بالحيطان المرسومة (الطوب مرسوم مش حقيقي)."
+],
+[
+"Cloak Bridge: a bridge on three levels of arches; from it you see the whole town in the river bend.",
+"كوبري Cloak: كوبري على تلات أدوار أقواس؛ ومنه بتشوف البلد كلها في انحناءة النهر."
+]
+]
+],
+[
+"Castle tower",
+[
+[
+"Climb the painted castle tower for a 360° view of the red roofs and the river loop.",
+"اطلع برج القلعة الملون لمنظر ٣٦٠ درجة على السطوح الحمرا ولفة النهر."
+]
+]
+],
+[
+"Main square \\+ Latrán",
+[
+[
+"Main square with the plague column and pastel houses; Latrán is the old street that leads up to the castle.",
+"الميدان الرئيسي بعمود الطاعون والبيوت بألوان فاتحة؛ Latrán الشارع القديم اللي بيطلع للقلعة."
+],
+[
+"Look into small shops (wooden toys, Bohemian glass) and the narrow side lanes.",
+"بص في المحلات الصغيرة (لعب خشب، كريستال بوهيمي) والحواري الضيقة."
+]
+]
+],
+[
+"Empty-town morning",
+[
+[
+"The town is silent before 09:00: shoot the empty lanes, the river and the castle tower in soft light.",
+"البلد ساكتة قبل ٩:٠٠: صور الحواري الفاضية والنهر وبرج القلعة في نور هادي."
+]
+]
+],
+[
+"Night walk · castle",
+[
+[
+"After dark the castle tower and Cloak Bridge are lit: walk the lanes and the river path for night photos.",
+"بعد الضلمة برج القلعة وكوبري Cloak بينوروا: لف في الحواري وعلى ممر النهر لصور بالليل."
+]
+]
+],
+[
+"Mirabell",
+[
+[
+"Classic view through Mirabell Gardens to the fortress on the hill.",
+"المنظر المشهور من جنينة ميرابيل للقلعة فوق التل."
+],
+[
+"The Pegasus fountain and the steps from 'The Sound of Music' are here.",
+"نافورة بيجاسوس والسلم بتاع فيلم 'صوت الموسيقى' هنا."
+]
+]
+],
+[
+"Makartsteg",
+[
+[
+"Makartsteg footbridge is full of love locks, with the old town and fortress across the river.",
+"كوبري Makartsteg مليان أقفال حب، والمدينة القديمة والقلعة قدامك على النهر."
+],
+[
+"Getreidegasse: narrow shopping street with beautiful wrought-iron shop signs (even McDonald's has one).",
+"Getreidegasse: شارع محلات ضيق بيافطات حديد مشغول جميلة (حتى ماكدونالدز عنده واحدة)."
+],
+[
+"Mozart's birthplace is the yellow house at No. 9: photo from outside, museum optional.",
+"بيت ميلاد موتسارت هو البيت الأصفر رقم ٩: صورة من برة، والمتحف اختياري."
+]
+]
+],
+[
+"Residenzplatz",
+[
+[
+"Salzburg's main Christmas market around the cathedral and Residenzplatz: lights, carols, crafts.",
+"سوق الكريسماس الرئيسي في سالزبورغ حوالين الكاتدرائية وميدان Residenzplatz: أنوار، ترانيم، حرف يدوية."
+],
+[
+"Peek inside the white baroque cathedral (big dome, Mozart was baptised here).",
+"خش الكاتدرائية الباروك البيضا (قبة كبيرة، موتسارت اتعمد هنا)."
+]
+]
+],
+[
+"Hohensalzburg",
+[
+[
+"Take the funicular up to one of Europe's largest medieval castles.",
+"اطلع بالتلفريك الأرضي لواحدة من أكبر القلاع الأثرية في أوروبا."
+],
+[
+"Walk the walls: views over the domes and roofs on one side and the snowy Alps on the other.",
+"امشي على الأسوار: منظر على القباب والسطوح من ناحية، وجبال الألب المتلجة من الناحية التانية."
+]
+]
+]
+].map(function (g) { return [new RegExp(g[0]), g[1]]; });
+    function guideFor(title) { for (var i = 0; i < placeGuide.length; i++) if (placeGuide[i][0].test(title)) return placeGuide[i][1]; return null; }
+
     var usefulLinks = [
       [['🧭 Plan any route (place to place)', '🧭 خطط أي طريق (من مكان لمكان)'], [
         [['Google Maps directions', 'اتجاهات خرائط جوجل'], 'https://www.google.com/maps/dir/'],
@@ -1176,8 +2020,10 @@
             '<span class="num' + (hasLL ? '' : ' none') + '" style="background:' + x.d.color + '">' + (hasLL ? n : kindIcon[s.k]) + '</span>' +
             '<span><span class="nm">' + (hasLL ? kindIcon[s.k] + ' ' : '') + esc(L(s.n)) + '</span>' + scoreBadge(s) + (L(s.d) ? '<br><span class="ds">' + esc(L(s.d)) + '</span>' : '') +
               (hasLL ? '<span class="stoplinks"><a href="https://www.google.com/maps/search/?api=1&query=' + s.ll.join(',') + '" target="_blank" rel="noopener noreferrer">' + t('mapPin') + '</a>' +
-                (prevLL && prevLL.join(',') !== s.ll.join(',') ? '<a href="https://www.google.com/maps/dir/?api=1&origin=' + prevLL.join(',') + '&destination=' + s.ll.join(',') + '&travelmode=transit" target="_blank" rel="noopener noreferrer">' + t('routeFrom') + '</a>' : '') + '</span>' : '') + '</span>';
+                (prevLL && prevLL.join(',') !== s.ll.join(',') ? '<a href="https://www.google.com/maps/dir/?api=1&origin=' + prevLL.join(',') + '&destination=' + s.ll.join(',') + '&travelmode=transit" target="_blank" rel="noopener noreferrer">' + t('routeFrom') + '</a>' : '') + '</span>' : '') +
+              (function (g) { return g ? '<details class="todo"><summary>' + t('todo') + '</summary><ul>' + g.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul></details>' : ''; })(guideFor(s.n[0])) + '</span>';
           if (hasLL) prevLL = s.ll;
+          row.querySelectorAll('details.todo').forEach(function (d) { d.addEventListener('click', function (e) { e.stopPropagation(); }); });
           row.querySelectorAll('.stoplinks a').forEach(function (a) { a.addEventListener('click', function (e) { e.stopPropagation(); }); });
           if (hasLL) row.addEventListener('click', function () {
             var m = st.markers[x.i + '-' + si];
