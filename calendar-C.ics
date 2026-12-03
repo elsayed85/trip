@@ -1,0 +1,344 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//trip//roadmap//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Trip C: departures
+X-WR-TIMEZONE:Europe/Vienna
+BEGIN:VTIMEZONE
+TZID:Europe/Vienna
+BEGIN:STANDARD
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:trip-C-dep-0@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261224T063000
+DTEND;TZID=Europe/Vienna:20261224T080300
+SUMMARY:⏰ Leave 06:30 → 🚄 ICE 1211 München → Wien 08:03
+LOCATION:München Hauptbahnhof
+DESCRIPTION:🚄 ICE 1211 ميونخ ← فيينا\nاخرج من الب
+ يت (توتسينغ) الساعة 06:30 · كن في المحطة 07:45
+  · القيام 08:03\nلو الـS6 اتأخرت = اركب الـICE/
+ Railjet اللي بعده بنفس التذكرة (وريهم التأخ
+ ير في DB Navigator).\n\nLeave home (Tutzing) at 06:30 · be at the s
+ tation by 07:45 · departs 08:03\nLate S6 = take the next ICE/Railjet wi
+ th the same ticket (show the delay in DB Navigator).\n\nhttps://elsayed8
+ 5.github.io/trip/trip-roadmap.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:1 hour until you leave · 🚄 ICE 1211 München → Wien 08:
+ 03
+TRIGGER:-PT60M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Leave in 20 min · 🚄 ICE 1211 München → Wien 08:03
+TRIGGER:-PT20M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LEAVE NOW · 🚄 ICE 1211 München → Wien 08:03
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-dep-1@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261227T094500
+DTEND;TZID=Europe/Vienna:20261227T103900
+SUMMARY:⏰ Leave 09:45 → 🚆 RegioJet Wien → Praha 10:39
+LOCATION:Wien Hauptbahnhof
+DESCRIPTION:🚆 RegioJet فيينا ← براغ\nاخرج من هوست
+ يل فيينا الساعة 09:45 · كن في المحطة 10:20 · ا
+ لقيام 10:39\nلو متأخر: غيّر التذكرة في تطبي
+ ق RegioJet قبل القيام. اللي بعده: أتوبيس 11:45،
+  قطر 14:39.\n\nLeave the Vienna hostel at 09:45 · be at the station 
+ by 10:20 · departs 10:39\nRunning late: change the ticket in the RegioJ
+ et app before departure. Next: bus 11:45\, train 14:39.\n\nhttps://elsay
+ ed85.github.io/trip/trip-roadmap.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:1 hour until you leave · 🚆 RegioJet Wien → Praha 10:39
+TRIGGER:-PT60M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Leave in 20 min · 🚆 RegioJet Wien → Praha 10:39
+TRIGGER:-PT20M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LEAVE NOW · 🚆 RegioJet Wien → Praha 10:39
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-dep-2@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261230T090000
+DTEND;TZID=Europe/Vienna:20261230T100000
+SUMMARY:⏰ Leave 09:00 → 🚌 RegioJet bus Praha → Český Krumlov 1
+ 0:00
+LOCATION:Praha Na Knížecí
+DESCRIPTION:🚌 أتوبيس RegioJet براغ ← كروملوف\nاخ
+ رج من هوستيل براغ الساعة 09:00 · كن في المح
+ طة 09:40 · القيام 10:00\nالمحطة بالظبط على ال
+ تذكرة. الأتوبيس مش بيستنى: كن هناك قبلها
+  بـ20 دقيقة.\n\nLeave the Prague hostel at 09:00 · be at the sta
+ tion by 09:40 · departs 10:00\nThe exact stop is on your ticket. Buses 
+ don't wait: be there 20 min early.\n\nhttps://elsayed85.github.io/trip/t
+ rip-roadmap.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:1 hour until you leave · 🚌 RegioJet bus Praha → Český
+  Krumlov 10:00
+TRIGGER:-PT60M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Leave in 20 min · 🚌 RegioJet bus Praha → Český Krumlo
+ v 10:00
+TRIGGER:-PT20M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LEAVE NOW · 🚌 RegioJet bus Praha → Český Krumlov 10:0
+ 0
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-dep-3@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20270101T090000
+DTEND;TZID=Europe/Vienna:20270101T093500
+SUMMARY:⏰ Leave 09:00 → 🚌 FlixBus Český Krumlov → Salzburg 09:
+ 35
+LOCATION:Český Krumlov autobusové nádraží
+DESCRIPTION:🚌 فليكس باص كروملوف ← سالزبورغ\n
+ اخرج من هوستيل كروملوف الساعة 09:00 · كن ف
+ ي المحطة 09:20 · القيام 09:35\nفاتك: فليكس باص
+  13:35 ← ميونخ، أو قطر 10:39 ← سالزبورغ عن طر
+ يق لينتس.\n\nLeave the Krumlov hostel at 09:00 · be at the stati
+ on by 09:20 · departs 09:35\nMissed it: FlixBus 13:35 → München\, or
+  train 10:39 → Salzburg via Linz.\n\nhttps://elsayed85.github.io/trip/
+ trip-roadmap.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:1 hour until you leave · 🚌 FlixBus Český Krumlov → Sa
+ lzburg 09:35
+TRIGGER:-PT60M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Leave in 20 min · 🚌 FlixBus Český Krumlov → Salzburg 
+ 09:35
+TRIGGER:-PT20M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LEAVE NOW · 🚌 FlixBus Český Krumlov → Salzburg 09:35
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-dep-4@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20270101T153000
+DTEND;TZID=Europe/Vienna:20270101T160500
+SUMMARY:⏰ Leave 15:30 → 🚆 RE5 Salzburg → München → Tutzing 16
+ :05
+LOCATION:Salzburg Hauptbahnhof
+DESCRIPTION:🚆 RE5 سالزبورغ ← ميونخ ← توتسينغ\n
+ اخرج من المدينة القديمة الساعة 15:30 · كن 
+ في المحطة 15:45 · القيام 16:05\nكل ساعة الساع
+ ة :05 (17:05، 18:05، 19:05)، ببلاش بالدويتشلاند ت
+ يكت.\n\nLeave the old town at 15:30 · be at the station by 15:45 · 
+ departs 16:05\nHourly at :05 (17:05\, 18:05\, 19:05)\, free with the Deu
+ tschlandticket.\n\nhttps://elsayed85.github.io/trip/trip-roadmap.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:1 hour until you leave · 🚆 RE5 Salzburg → München → 
+ Tutzing 16:05
+TRIGGER:-PT60M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Leave in 20 min · 🚆 RE5 Salzburg → München → Tutzing
+  16:05
+TRIGGER:-PT20M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LEAVE NOW · 🚆 RE5 Salzburg → München → Tutzing 16:05
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-night-0@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261223T210000
+DTEND;TZID=Europe/Vienna:20261223T213000
+SUMMARY:🌙 Prepare for tomorrow: Leave home 06:30\, ICE 08:03
+DESCRIPTION:اخرج من البيت 06:30، ICE 08:03\n• افتح ال
+ تذكرة في التطبيق وخد سكرين شوت: الميعاد
+ ، المحطة، الرصيف أو محطة الأتوبيس، والك
+ رسي.\n• شوف الميعاد لحظة بلحظة في التطبي
+ ق (DB Navigator / RegioJet / فليكس باص) لو فيه تأخير 
+ أو المحطة اتغيرت.\n• اعمل منبهين: واحد ل
+ لصحيان، وواحد لميعاد 'اخرج الساعة' اللي 
+ في خريطة الطريق.\n• الموبايل والباور با
+ نك ١٠٠٪، والشاحن في الشنطة.\n• جهز كل حا
+ جة الليلة؛ سيب بس لبس بكره برة. الباسبور
+  + الإقامة في نفس الجيب كل مرة.\n• اشتري ا
+ لفطار والسناكس من اليوم اللي قبله (المح
+ لات ممكن تكون مقفولة الصبح أو في الإجاز
+ ات).\n• اسأل الريسبشن الليلة لو ينفع تعم
+ ل تشيك أوت بدري أو تسيب الشنطة.\n\nLeave home 06
+ :30\, ICE 08:03\n• Open the ticket in the app and take a screenshot: d
+ eparture time\, station\, platform or bus stop\, seat.\n• Check the li
+ ve time in the app (DB Navigator / RegioJet / FlixBus) for delays or a c
+ hanged stop.\n• Set 2 alarms: one for waking up\, one for the 'leave b
+ y' time on the roadmap.\n• Phone and power bank at 100%\, charger in t
+ he bag.\n• Pack everything tonight\; leave out only clothes for tomorr
+ ow. Passport + residence permit in the same pocket every time.\n• Buy 
+ breakfast and snacks the day before (shops may be closed in the morning 
+ or on holidays).\n• Ask reception tonight if you can check out early o
+ r leave your bag.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🌙 Leave home 06:30\, ICE 08:03: tickets\, alarms\, charge\
+ , pack
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-night-1@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261226T210000
+DTEND;TZID=Europe/Vienna:20261226T213000
+SUMMARY:🌙 Prepare for tomorrow: Check out 09:45\, RegioJet 10:39
+DESCRIPTION:تشيك أوت 09:45، RegioJet 10:39\n• افتح التذ
+ كرة في التطبيق وخد سكرين شوت: الميعاد، ا
+ لمحطة، الرصيف أو محطة الأتوبيس، والكرس
+ ي.\n• شوف الميعاد لحظة بلحظة في التطبيق (
+ DB Navigator / RegioJet / فليكس باص) لو فيه تأخير أو
+  المحطة اتغيرت.\n• اعمل منبهين: واحد للص
+ حيان، وواحد لميعاد 'اخرج الساعة' اللي في
+  خريطة الطريق.\n• الموبايل والباور بانك 
+ ١٠٠٪، والشاحن في الشنطة.\n• جهز كل حاجة 
+ الليلة؛ سيب بس لبس بكره برة. الباسبور + ا
+ لإقامة في نفس الجيب كل مرة.\n• اشتري الف
+ طار والسناكس من اليوم اللي قبله (المحلا
+ ت ممكن تكون مقفولة الصبح أو في الإجازات)
+ .\n• اسأل الريسبشن الليلة لو ينفع تعمل ت
+ شيك أوت بدري أو تسيب الشنطة.\n\nCheck out 09:45\, 
+ RegioJet 10:39\n• Open the ticket in the app and take a screenshot: de
+ parture time\, station\, platform or bus stop\, seat.\n• Check the liv
+ e time in the app (DB Navigator / RegioJet / FlixBus) for delays or a ch
+ anged stop.\n• Set 2 alarms: one for waking up\, one for the 'leave by
+ ' time on the roadmap.\n• Phone and power bank at 100%\, charger in th
+ e bag.\n• Pack everything tonight\; leave out only clothes for tomorro
+ w. Passport + residence permit in the same pocket every time.\n• Buy b
+ reakfast and snacks the day before (shops may be closed in the morning o
+ r on holidays).\n• Ask reception tonight if you can check out early or
+  leave your bag.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🌙 Check out 09:45\, RegioJet 10:39: tickets\, alarms\, cha
+ rge\, pack
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-night-2@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261229T210000
+DTEND;TZID=Europe/Vienna:20261229T213000
+SUMMARY:🌙 Prepare for tomorrow: Check out 09:00\, bus 10:00
+DESCRIPTION:تشيك أوت 09:00، أتوبيس 10:00\n• افتح ال
+ تذكرة في التطبيق وخد سكرين شوت: الميعاد
+ ، المحطة، الرصيف أو محطة الأتوبيس، والك
+ رسي.\n• شوف الميعاد لحظة بلحظة في التطبي
+ ق (DB Navigator / RegioJet / فليكس باص) لو فيه تأخير 
+ أو المحطة اتغيرت.\n• اعمل منبهين: واحد ل
+ لصحيان، وواحد لميعاد 'اخرج الساعة' اللي 
+ في خريطة الطريق.\n• الموبايل والباور با
+ نك ١٠٠٪، والشاحن في الشنطة.\n• جهز كل حا
+ جة الليلة؛ سيب بس لبس بكره برة. الباسبور
+  + الإقامة في نفس الجيب كل مرة.\n• اشتري ا
+ لفطار والسناكس من اليوم اللي قبله (المح
+ لات ممكن تكون مقفولة الصبح أو في الإجاز
+ ات).\n• اسأل الريسبشن الليلة لو ينفع تعم
+ ل تشيك أوت بدري أو تسيب الشنطة.\n\nCheck out 09:
+ 00\, bus 10:00\n• Open the ticket in the app and take a screenshot: de
+ parture time\, station\, platform or bus stop\, seat.\n• Check the liv
+ e time in the app (DB Navigator / RegioJet / FlixBus) for delays or a ch
+ anged stop.\n• Set 2 alarms: one for waking up\, one for the 'leave by
+ ' time on the roadmap.\n• Phone and power bank at 100%\, charger in th
+ e bag.\n• Pack everything tonight\; leave out only clothes for tomorro
+ w. Passport + residence permit in the same pocket every time.\n• Buy b
+ reakfast and snacks the day before (shops may be closed in the morning o
+ r on holidays).\n• Ask reception tonight if you can check out early or
+  leave your bag.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🌙 Check out 09:00\, bus 10:00: tickets\, alarms\, charge\,
+  pack
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-C-night-3@elsayed85.github.io
+DTSTAMP:20261203T154610Z
+DTSTART;TZID=Europe/Vienna:20261231T180000
+DTEND;TZID=Europe/Vienna:20261231T183000
+SUMMARY:🌙 Prepare for tomorrow: Check out 09:00\, FlixBus 09:35 tomorr
+ ow (holiday: buy food today)
+DESCRIPTION:تشيك أوت 09:00، فليكس باص 09:35 بكره (إ
+ جازة: اشتري أكل النهارده)\n• افتح التذكر
+ ة في التطبيق وخد سكرين شوت: الميعاد، الم
+ حطة، الرصيف أو محطة الأتوبيس، والكرسي.\n
+ • شوف الميعاد لحظة بلحظة في التطبيق (DB Na
+ vigator / RegioJet / فليكس باص) لو فيه تأخير أو ال
+ محطة اتغيرت.\n• اعمل منبهين: واحد للصحيا
+ ن، وواحد لميعاد 'اخرج الساعة' اللي في خر
+ يطة الطريق.\n• الموبايل والباور بانك ١٠
+ ٠٪، والشاحن في الشنطة.\n• جهز كل حاجة ال
+ ليلة؛ سيب بس لبس بكره برة. الباسبور + الإ
+ قامة في نفس الجيب كل مرة.\n• اشتري الفطا
+ ر والسناكس من اليوم اللي قبله (المحلات م
+ مكن تكون مقفولة الصبح أو في الإجازات).\n
+ • اسأل الريسبشن الليلة لو ينفع تعمل تشي
+ ك أوت بدري أو تسيب الشنطة.\n\nCheck out 09:00\, Flix
+ Bus 09:35 tomorrow (holiday: buy food today)\n• Open the ticket in the
+  app and take a screenshot: departure time\, station\, platform or bus s
+ top\, seat.\n• Check the live time in the app (DB Navigator / RegioJet
+  / FlixBus) for delays or a changed stop.\n• Set 2 alarms: one for wak
+ ing up\, one for the 'leave by' time on the roadmap.\n• Phone and powe
+ r bank at 100%\, charger in the bag.\n• Pack everything tonight\; leav
+ e out only clothes for tomorrow. Passport + residence permit in the same
+  pocket every time.\n• Buy breakfast and snacks the day before (shops 
+ may be closed in the morning or on holidays).\n• Ask reception tonight
+  if you can check out early or leave your bag.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🌙 Check out 09:00\, FlixBus 09:35 tomorrow (holiday: buy f
+ ood today): tickets\, alarms\, charge\, pack
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

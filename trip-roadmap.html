@@ -76,6 +76,20 @@
     .legc a { text-decoration: none; font-weight: 700; background: #eef1fb; color: #3b46a8; padding: 2px 8px; border-radius: 6px; }
     .legc a:hover { background: #dfe3f8; }
     .legn { color: var(--muted); }
+    .fixed { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #fde8e4; border: 1px solid #f3b8ab; color: #7a2412; font-size: 14px; line-height: 20px; }
+    .fixed b { display: block; }
+    li.st.now .c { outline: 3px solid #1f9d55; outline-offset: 2px; border-radius: 12px; }
+    li.st.now .time { color: #1f9d55; }
+    .nowbar { margin: 0 0 16px; padding: 14px 16px; border-radius: var(--radius); background: #0d3940; color: #fff; font-size: 15px; line-height: 22px; }
+    .nowbar .row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+    .nowbar .row + .row { margin-top: 6px; }
+    .nowbar .lab { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #a9d6cf; text-transform: uppercase; }
+    .nowbar a { color: #fff; }
+    .nowbar .cd { font-weight: 700; padding: 1px 8px; border-radius: 6px; background: #1f6b5c; }
+    .nowbar .cd.warn { background: #b7791f; }
+    .nowbar .cd.red { background: #c0392b; }
+    .nowbar .small { font-size: 12px; color: #cfe3e0; }
+    .calbtn { display: inline-block; margin-top: 10px; padding: 6px 12px; border-radius: 8px; background: #fff; color: #0d3940 !important; font-weight: 700; text-decoration: none; }
     details.todo { margin-top: 6px; border-radius: 8px; background: #fff8ec; border: 1px solid #f1dfb8; }
     details.todo > summary { cursor: pointer; list-style: none; padding: 4px 10px; font-size: 13px; font-weight: 700; color: #7a4d0b; }
     details.todo > summary::-webkit-details-marker { display: none; }
@@ -155,6 +169,7 @@
   </div>
 
   <main class="wrap">
+    <div class="nowbar" id="nowbar" hidden></div>
     <div class="notice" id="notice"></div>
     <nav class="toc panel" id="toc"></nav>
     <section class="panel" id="summary"></section>
@@ -202,7 +217,13 @@
       beforeNote: ["Ticks are saved on this device. You make all bookings and payments yourself. Send me the confirmation numbers and I will add them.",
                    "العلامات بتتحفظ على الجهاز ده. أنت اللي بتحجز وتدفع بنفسك. ابعتلي أرقام الحجز وأنا أضيفها."],
       open: ["open", "افتح"],
-      getThere: ["How to get there", "إزاي توصل"], todo: ["👉 What to do here", "👉 تعمل إيه هنا"], walk: ["🚶 Walk", "🚶 مشي"], transit: ["🚋 Tram / metro / bus", "🚋 ترام / مترو / أتوبيس"], uber: ["🚕 Uber", "🚕 أوبر"], liveTimes: ["live times in Google Maps", "المواعيد لحظة بلحظة على خرائط جوجل"],
+      getThere: ["How to get there", "إزاي توصل"],
+      fixedT: ["⏰ Fixed time: don't miss it", "⏰ ميعاد ثابت: متفوتهوش"], leaveBy: ["Leave", "اخرج من"], at2: ["at", "الساعة"], beAt: ["Be at the station by", "كن في المحطة"],
+      nowL: ["Now", "دلوقتي"], nextL: ["Next", "اللي بعده"], nextFix: ["Next fixed trip", "الرحلة الثابتة الجاية"], leaveIn: ["leave in", "اخرج كمان"], leaveNow: ["LEAVE NOW", "اخرج دلوقتي"],
+      departsIn: ["departs in", "بيقوم كمان"], startsIn: ["Trip starts in", "الرحلة بتبدأ كمان"], firstOut: ["First: leave home", "أول حاجة: اخرج من البيت"],
+      jumpNow: ["Jump to now ↓", "روح للحظة دي ↓"], cal: ["📅 Add all departures + alarms to my calendar", "📅 ضيف كل المواعيد + المنبهات على التقويم"],
+      calHow: ["iPhone: tap, then 'Add All'. Android: open the file with Google Calendar, or import it at calendar.google.com → Settings → Import. Alarms ring 1 h and 20 min before each 'leave' time, plus a 'prepare' reminder the evening before.", "آيفون: دوس وبعدين 'Add All'. أندرويد: افتح الملف بـGoogle Calendar، أو اعمله Import من calendar.google.com ← Settings ← Import. المنبهات بترن قبل كل ميعاد خروج بساعة و20 دقيقة، وتذكير 'جهز نفسك' بالليل قبلها."],
+      tzNote: ["Vienna/Prague time", "بتوقيت فيينا/براغ"], dayW: ["days", "يوم"], hW: ["h", "س"], mW: ["min", "د"], lateL: ["behind the plan", "متأخر عن الخطة"], todo: ["👉 What to do here", "👉 تعمل إيه هنا"], walk: ["🚶 Walk", "🚶 مشي"], transit: ["🚋 Tram / metro / bus", "🚋 ترام / مترو / أتوبيس"], uber: ["🚕 Uber", "🚕 أوبر"], liveTimes: ["live times in Google Maps", "المواعيد لحظة بلحظة على خرائط جوجل"],
       restTitle: ["🛋️ Rest at home", "🛋️ راحة في البيت"], restMeta: ["€0 · work on Mon 4 Jan", "0 € · الشغل الاتنين 4 يناير"],
       restInfo: ["Unpack, laundry, sleep. Send me your booking confirmations any time and I will add them.", "فضّي الشنطة، اغسل الهدوم، نام. ابعتلي تأكيدات الحجز في أي وقت وأنا أضيفها."],
       restDate: ["Sat 2 – Sun 3 Jan", "السبت 2 – الحد 3 يناير"],
@@ -1232,8 +1253,8 @@ var research = [
 "زحمة جدًا: الموبايل والمحفظة في جيوب قدامية بسوستة، واتفق على مكان تتقابلوا فيه لو الشبكة وقعت."
 ],
 [
-"People throw fireworks by hand: stay away from groups lighting them and protect your eyes.",
-"الناس بترمي صواريخ بإيديها: ابعد عن المجموعات اللي بتولع وخلي بالك من عينك."
+"Fireworks are banned in the historic centre, but some people still set them off: keep your distance from anyone lighting them.",
+"الصواريخ ممنوعة في المنطقة التاريخية، بس فيه ناس بتولعها برضه: ابعد عن أي حد بيولع."
 ],
 [
 "Trams run all night: no need for a taxi after midnight.",
@@ -1403,6 +1424,10 @@ var research = [
 ]
 ].map(function (g) { return [new RegExp(g[0]), g[1]]; });
     function guideFor(title) { for (var i = 0; i < placeGuide.length; i++) if (placeGuide[i][0].test(title)) return placeGuide[i][1]; return null; }
+
+    var FIXED = [{"r": "ABC", "d": "2026-12-24", "dep": "08:03", "leave": "06:30", "at": "07:45", "frm": "München Hauptbahnhof", "ti": ["🚄 ICE 1211 München → Wien", "🚄 ICE 1211 ميونخ ← فيينا"], "lf": ["home (Tutzing)", "البيت (توتسينغ)"], "bk": ["Late S6 = take the next ICE/Railjet with the same ticket (show the delay in DB Navigator).", "لو الـS6 اتأخرت = اركب الـICE/Railjet اللي بعده بنفس التذكرة (وريهم التأخير في DB Navigator)."]}, {"r": "ABC", "d": "2026-12-27", "dep": "10:39", "leave": "09:45", "at": "10:20", "frm": "Wien Hauptbahnhof", "ti": ["🚆 RegioJet Wien → Praha", "🚆 RegioJet فيينا ← براغ"], "lf": ["the Vienna hostel", "هوستيل فيينا"], "bk": ["Running late: change the ticket in the RegioJet app before departure. Next: bus 11:45, train 14:39.", "لو متأخر: غيّر التذكرة في تطبيق RegioJet قبل القيام. اللي بعده: أتوبيس 11:45، قطر 14:39."]}, {"r": "AC", "d": "2026-12-30", "dep": "10:00", "leave": "09:00", "at": "09:40", "frm": "Praha Na Knížecí", "ti": ["🚌 RegioJet bus Praha → Český Krumlov", "🚌 أتوبيس RegioJet براغ ← كروملوف"], "lf": ["the Prague hostel", "هوستيل براغ"], "bk": ["The exact stop is on your ticket. Buses don't wait: be there 20 min early.", "المحطة بالظبط على التذكرة. الأتوبيس مش بيستنى: كن هناك قبلها بـ20 دقيقة."]}, {"r": "A", "d": "2027-01-01", "dep": "13:35", "leave": "12:55", "at": "13:15", "frm": "Český Krumlov autobusové nádraží", "ti": ["🚌 FlixBus Český Krumlov → München", "🚌 فليكس باص كروملوف ← ميونخ"], "lf": ["the old town (with your bag)", "المدينة القديمة (بالشنطة)"], "bk": ["Missed it: train 12:56 → Salzburg, then free regional trains home. Check the bay in the FlixBus app.", "فاتك: قطر 12:56 ← سالزبورغ، وبعدين قطارات إقليمية ببلاش للبيت. شوف رقم الرصيف في تطبيق فليكس باص."]}, {"r": "C", "d": "2027-01-01", "dep": "09:35", "leave": "09:00", "at": "09:20", "frm": "Český Krumlov autobusové nádraží", "ti": ["🚌 FlixBus Český Krumlov → Salzburg", "🚌 فليكس باص كروملوف ← سالزبورغ"], "lf": ["the Krumlov hostel", "هوستيل كروملوف"], "bk": ["Missed it: FlixBus 13:35 → München, or train 10:39 → Salzburg via Linz.", "فاتك: فليكس باص 13:35 ← ميونخ، أو قطر 10:39 ← سالزبورغ عن طريق لينتس."]}, {"r": "C", "d": "2027-01-01", "dep": "16:05", "leave": "15:30", "at": "15:45", "frm": "Salzburg Hauptbahnhof", "ti": ["🚆 RE5 Salzburg → München → Tutzing", "🚆 RE5 سالزبورغ ← ميونخ ← توتسينغ"], "lf": ["the old town", "المدينة القديمة"], "bk": ["Hourly at :05 (17:05, 18:05, 19:05), free with the Deutschlandticket.", "كل ساعة الساعة :05 (17:05، 18:05، 19:05)، ببلاش بالدويتشلاند تيكت."]}, {"r": "B", "d": "2027-01-01", "dep": "13:30", "leave": "12:55", "at": "13:10", "frm": "ÚAN Florenc", "ti": ["🚌 RegioJet bus Praha → München", "🚌 أتوبيس RegioJet براغ ← ميونخ"], "lf": ["Anatolia Grill (5 min walk)", "أناضوليا جريل (5 دقايق مشي)"], "bk": ["Next: RegioJet 17:00, FlixBus several a day, night bus 23:00.", "اللي بعده: RegioJet 17:00، فليكس باص كذا مرة في اليوم، أتوبيس الليل 23:00."]}];
+    var nightCard = {"h": ["🌙 Night before every trip (10 min)", "🌙 الليلة اللي قبل كل سفر (10 دقايق)"], "li": [["Open the ticket in the app and take a screenshot: departure time, station, platform or bus stop, seat.", "افتح التذكرة في التطبيق وخد سكرين شوت: الميعاد، المحطة، الرصيف أو محطة الأتوبيس، والكرسي."], ["Check the live time in the app (DB Navigator / RegioJet / FlixBus) for delays or a changed stop.", "شوف الميعاد لحظة بلحظة في التطبيق (DB Navigator / RegioJet / فليكس باص) لو فيه تأخير أو المحطة اتغيرت."], ["Set 2 alarms: one for waking up, one for the 'leave by' time on the roadmap.", "اعمل منبهين: واحد للصحيان، وواحد لميعاد 'اخرج الساعة' اللي في خريطة الطريق."], ["Phone and power bank at 100%, charger in the bag.", "الموبايل والباور بانك ١٠٠٪، والشاحن في الشنطة."], ["Pack everything tonight; leave out only clothes for tomorrow. Passport + residence permit in the same pocket every time.", "جهز كل حاجة الليلة؛ سيب بس لبس بكره برة. الباسبور + الإقامة في نفس الجيب كل مرة."], ["Buy breakfast and snacks the day before (shops may be closed in the morning or on holidays).", "اشتري الفطار والسناكس من اليوم اللي قبله (المحلات ممكن تكون مقفولة الصبح أو في الإجازات)."], ["Ask reception tonight if you can check out early or leave your bag.", "اسأل الريسبشن الليلة لو ينفع تعمل تشيك أوت بدري أو تسيب الشنطة."]]};
+    var alertsCard = {"h": ["🔔 Delay and platform alerts", "🔔 تنبيهات التأخير وتغيير الرصيف"], "li": [["Allow notifications for DB Navigator, RegioJet and FlixBus in your phone settings before the trip.", "اسمح بالإشعارات لـDB Navigator وRegioJet وفليكس باص من إعدادات الموبايل قبل السفر."], ["DB Navigator: open your ticket's journey and turn on its notifications: you get a push for delays and platform changes.", "DB Navigator: افتح رحلة التذكرة وشغّل الإشعارات بتاعتها: هيجيلك تنبيه لو فيه تأخير أو الرصيف اتغير."], ["RegioJet and FlixBus: log in with the account you booked with; changes come as a push and by email. FlixBus also shows the live bus position.", "RegioJet وفليكس باص: سجل دخول بنفس الحساب اللي حجزت بيه؛ التغييرات بتيجي إشعار وإيميل. فليكس باص كمان بيوريك الأتوبيس فين لحظة بلحظة."], ["Always check the station board when you arrive: the platform can change at the last minute.", "بص على شاشة المحطة أول ما توصل: الرصيف ممكن يتغير في آخر لحظة."], ["Add the trip calendar (link on the roadmap): it rings 1 h and 20 min before each 'leave by' time.", "ضيف تقويم الرحلة (اللينك في خريطة الطريق): بيرن قبل كل ميعاد 'اخرج الساعة' بساعة و20 دقيقة."]]};
 
     var usefulLinks = [
       [['🧭 Plan any route (place to place)', '🧭 خطط أي طريق (من مكان لمكان)'], [
@@ -1658,6 +1683,52 @@ var planB = [
     function shown(s) { return !s.only || s.only.indexOf(state.route) >= 0; }
     function eur(n) { return "€" + (Math.round(n * 100) / 100).toLocaleString("en-GB", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+    function isoOf(d) { var m = /(\d+) (Dec|Jan)/.exec(d.date[0]); var dd = ("0" + m[1]).slice(-2); return m[2] === "Dec" ? "2026-12-" + dd : "2027-01-" + dd; }
+    function fixedAt(iso, t) { for (var i = 0; i < FIXED.length; i++) { var f = FIXED[i]; if (f.r.indexOf(state.route) >= 0 && f.d === iso && f.dep === t) return f; } return null; }
+    function wallNow() {
+      var q = null; try { q = new URLSearchParams(location.search).get("now"); } catch (e) {}
+      if (q && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(q)) return q.slice(0, 16);
+      var p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "-" + p.month + "-" + p.day + "T" + p.hour + ":" + p.minute;
+    }
+    function minsOf(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)) / 60000; }
+    function dur(m) { m = Math.max(0, Math.round(m)); if (m >= 2880) return Math.floor(m / 1440) + " " + U("dayW"); var h = Math.floor(m / 60), mm = m % 60; return (h ? h + " " + U("hW") + " " : "") + (h ? ("0" + mm).slice(-2) : mm) + " " + U("mW"); }
+    function renderNow() {
+      var bar = document.getElementById("nowbar"); if (!bar) return;
+      document.querySelectorAll("li.st.now").forEach(function (x) { x.classList.remove("now"); });
+      var now = wallNow(), n = minsOf(now), lis = [].slice.call(document.querySelectorAll("li.st[data-on='1']"));
+      if (!lis.length) { bar.hidden = true; return; }
+      var first = lis[0].getAttribute("data-dt"), last = lis[lis.length - 1].getAttribute("data-dt");
+      var cal = '<a class="calbtn" href="calendar-' + state.route + '.ics">' + U("cal") + "</a><div class=\"small\" style=\"margin-top:6px\">" + esc(U("calHow")) + "</div>";
+      var fx = FIXED.filter(function (f) { return f.r.indexOf(state.route) >= 0; });
+      if (n > minsOf(last) + 180) { bar.hidden = true; return; }
+      var html = "";
+      if (n < minsOf(first)) {
+        html = '<div class="row"><span class="lab">' + U("startsIn") + '</span><span class="cd">' + dur(minsOf(first) - n) + "</span></div>" +
+          '<div class="row">' + U("firstOut") + " · " + esc(L(plan()[0].date)) + " " + first.slice(11) + "</div>";
+      } else {
+        var cur = null, nxt = null;
+        for (var i = 0; i < lis.length; i++) { if (minsOf(lis[i].getAttribute("data-dt")) <= n) cur = lis[i]; else { nxt = lis[i]; break; } }
+        var tt = function (li) { return li ? li.getAttribute("data-dt").slice(11) + " " + li.querySelector("h3").childNodes[0].textContent : ""; };
+        if (cur) cur.classList.add("now");
+        html = '<div class="row"><span class="lab">' + U("nowL") + " · " + now.slice(11) + " " + U("tzNote") + "</span></div>" +
+          '<div class="row"><b>' + esc(tt(cur)) + "</b>" + (cur ? ' <a href="#' + cur.id + '">' + U("jumpNow") + "</a>" : "") + "</div>" +
+          (nxt ? '<div class="row"><span class="lab">' + U("nextL") + "</span> " + esc(tt(nxt)) + "</div>" : "");
+      }
+      var nf = fx.filter(function (f) { return minsOf(f.d + "T" + f.dep) >= n; })[0];
+      if (nf) {
+        var toLeave = minsOf(nf.d + "T" + nf.leave) - n, toDep = minsOf(nf.d + "T" + nf.dep) - n, cd;
+        if (toLeave > 60) cd = '<span class="cd">' + U("leaveIn") + " " + dur(toLeave) + "</span>";
+        else if (toLeave > 0) cd = '<span class="cd warn">' + U("leaveIn") + " " + dur(toLeave) + "</span>";
+        else cd = '<span class="cd red">' + U("leaveNow") + " · " + U("departsIn") + " " + dur(toDep) + "</span>";
+        if (toLeave < 2880 || n >= minsOf(first)) html += '<div class="row" style="margin-top:10px"><span class="lab">' + U("nextFix") + "</span></div>" +
+          '<div class="row"><b>' + esc(L(nf.ti)) + " · " + nf.dep + "</b> " + cd + "</div>" +
+          '<div class="row small">' + U("leaveBy") + " " + esc(L(nf.lf)) + " " + U("at2") + " " + nf.leave + " · " + U("beAt") + " " + nf.at + " · " + esc(nf.d.slice(8) + "/" + nf.d.slice(5, 7)) + "</div>";
+      }
+      bar.innerHTML = html + cal; bar.hidden = false;
+    }
+    setInterval(renderNow, 30000);
     function gm(q) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
     function linkChips(list) { return list && list.length ? '<div class="links">' + list.map(function (k) { return '<a href="' + k[1] + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(L(k[0])) + '</a>'; }).join("") + "</div>" : ""; }
     function ul(list) { return "<ul>" + list.map(function (x) { return "<li>" + esc(L(x)) + "</li>"; }).join("") + "</ul>"; }
@@ -1723,6 +1794,8 @@ var planB = [
         }).join("");
       };
       var html = "";
+      html += det("r-night", esc(L(nightCard.h)), ul(nightCard.li));
+      html += det("r-alerts", esc(L(alertsCard.h)), ul(alertsCard.li));
       html += det("r-apps", ar ? "📱 التطبيقات اللي تنزلها" : "📱 Apps to install",
         apps.map(function (a) { var l = appLinks.filter(function (x) { return a[0].indexOf(x[0]) === 0; })[0]; return "<p><b>" + esc(a[0]) + "</b> · " + esc(L(a[1])) + (l ? ' · <a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + U("open") + "</a>" : "") + "</p>"; }).join("") +
         "<p><b>FlixBus</b> · " + esc(L(["Tickets for the Krumlov buses (routes A/C), live bus position", "تذاكر أتوبيسات كروملوف (مسار A/C)، ومكان الأتوبيس لحظة بلحظة"])) + ' · <a href="' + K.fx[1] + '" target="_blank" rel="noopener noreferrer">' + U("open") + "</a></p>" +
@@ -1763,8 +1836,8 @@ var planB = [
       var days = plan(), cats = { tr: 0, bed: 0, food: 0, see: 0, city: 0 }, run = 0, perDay = [];
       var host = document.getElementById("days"); host.replaceChildren();
       days.forEach(function (d, i) {
-        var dayTotal = 0, items = "", walk = [], prevQ = null;
-        d.steps.filter(shown).forEach(function (s) {
+        var dayTotal = 0, items = "", walk = [], prevQ = null, iso = isoOf(d);
+        d.steps.filter(shown).forEach(function (s, si) {
           var on = visible(s), c = val(s.cost), est = s.est || (s.estFn && s.estFn());
           var q0 = val(s.q);
           if (on && q0 && prevQ && prevQ !== q0 && s.cat !== "tr") {
@@ -1779,13 +1852,15 @@ var planB = [
           if (on && c) { dayTotal += c; run += c; if (s.cat) cats[s.cat] += c; }
           var q = val(s.q); if (q && on && walk[walk.length - 1] !== q) walk.push(q);
           var color = s.cat ? CAT[s.cat][1] : "var(--free)", dtx = T(s.d), links = s.linksFn ? s.linksFn() : s.links;
-          items += '<li class="st' + (s.opt ? " opt" : "") + '"' + (!on ? ' style="opacity:.45"' : "") + ">" +
+          var fx = on && fixedAt(iso, s.t);
+          items += '<li class="st' + (s.opt ? " opt" : "") + '" id="st-' + i + "-" + si + '" data-dt="' + iso + "T" + s.t + '" data-on="' + (on ? 1 : 0) + '"' + (!on ? ' style="opacity:.45"' : "") + ">" +
             '<div class="time">' + s.t + '</div><div class="dot" style="background:' + (c ? color : "#b9c9c6") + '"></div>' +
             '<div class="c"><div class="top"><div><h3>' + s.ic + " " + esc(T(s.ti)) + (s.opt ? '<span class="tag">' + U("optional") + (on ? "" : " · " + U("notCounted")) + "</span>" : "") + "</h3>" +
               (q ? '<div class="where">📍 <a href="' + gm(q) + '" target="_blank" rel="noopener noreferrer">' + esc(q) + "</a></div>" : "") + "</div>" +
               '<div class="money"><b style="background:' + (c ? color : "var(--free)") + '">' + (c ? eur(c) : U("free")) + "</b>" +
                 (c && est ? "<small>" + U("est") + "</small>" : "") + (on && c ? "<small>" + U("sofar") + " " + eur(run) + "</small>" : "") + "</div></div>" +
               (dtx ? '<p class="det">' + esc(dtx) + "</p>" : "") +
+              (fx ? '<div class="fixed"><b>' + U("fixedT") + "</b>" + U("leaveBy") + " " + esc(L(fx.lf)) + " " + U("at2") + " <b style=\"display:inline\">" + fx.leave + "</b> · " + U("beAt") + " <b style=\"display:inline\">" + fx.at + "</b></div>" : "") +
               (s.tip ? '<p class="tip">💡 ' + esc(L(s.tip)) + "</p>" : "") +
               (function (g) { return g ? '<details class="todo"><summary>' + U("todo") + "</summary>" + ul(g) + "</details>" : ""; })(guideFor(s.ti[0])) +
               (s.back ? '<p class="back">🔁 <b>' + U("backup") + "</b> " + esc(L(s.back)) + "</p>" : "") +
@@ -1806,6 +1881,7 @@ var planB = [
       r.innerHTML = '<div class="dayhead" style="background:#516771"><h2>' + U("restDate") + " · " + U("restTitle") + '</h2><span class="meta">' + U("restMeta") + "</span></div>" +
         '<div class="dayinfo"><span>' + U("restInfo") + "</span></div>";
       host.append(r);
+      renderNow();
 
       var total = run, maxDay = Math.max.apply(null, perDay.map(function (x) { return x[1]; })) || 1;
       document.getElementById("tot").innerHTML = eur(total) + "<small>" + esc(L(ROUTES[state.route])) + " · " + esc(L(BEDS[state.bed])) + "</small>";
