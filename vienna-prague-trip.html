@@ -138,6 +138,9 @@
     .stop .ds { font-size: 14px; line-height: 20px; color: var(--muted); }
     .stop.clickable { cursor: pointer; }
     .stop.clickable:hover .nm { text-decoration: underline; }
+    .stoplinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .stoplinks a { font-size: 12px; line-height: 18px; font-weight: 700; text-decoration: none; background: #eef4f3; color: #095f69; padding: 2px 8px; border-radius: 6px; }
+    .stoplinks a:hover { background: #dcebe9; }
     .gm { display: inline-flex; margin-top: 8px; font-size: 13px; font-weight: 700; text-decoration: none; background: #e8eaff; color: #303a9e; padding: 4px 10px; border-radius: 8px; }
     .gm:hover { background: #d9dcff; }
 
@@ -355,6 +358,8 @@
     <section id="food">
       <div class="section-head"><h2 data-t="foodTitle"></h2><p data-t="foodSub"></p></div>
       <div class="cards-3" id="tips"></div>
+      <h3 style="margin:24px 0 8px;font-size:18px" data-t="linksTitle"></h3>
+      <div class="cards-3" id="useful-links"></div>
     </section>
   </main>
 
@@ -385,13 +390,13 @@
         lenTitle: 'Why 8 nights? Compare trip lengths', lenSub: 'We cut the extra days that were not needed. Vienna needs ~3 days, Prague ~3 days + New Year\'s Eve.',
         staysTitle: 'Where we sleep · check-in and check-out', staysSub: 'Changes with the plan you pick above. Prices are real (Hostelworld / Airbnb, 3 Dec). Book with free cancellation.',
         nights: 'nights', checkin: 'Check-in', checkout: 'Check-out', area: 'Area', hotel: 'Booked hostel', address: 'Address', conf: 'Confirmation', price: 'Price', notBooked: 'Not booked yet', toBook: 'To book', realPrice: 'Real price · 3 Dec', est: 'Estimate', topPick: 'Top pick', altPick: 'Backup options', openHw: 'Open on Hostelworld ↗', openAb: 'Open on Airbnb ↗', note: 'Note',
-        allDays: 'All days', day: 'Day', gmaps: 'Open this day in Google Maps ↗',
+        allDays: 'All days', day: 'Day', gmaps: 'Open this day in Google Maps ↗', linksTitle: '🔗 Useful links', mapPin: '📍 Map', routeFrom: '🧭 Route from previous stop',
         mapNote: 'Numbers = order of visits. Lines are straight between stops; use the Google Maps button for real walking or transit directions. 📷 = photo spot.',
         budgetTitle: 'Budget (solo)', budgetSub: '✓ = real price found on 3 Dec. Others are estimates.',
         sightsTitle: 'Show sights and ticket prices', thSight: 'Sight / ticket', thCity: 'City', thPrice: 'Price (approx.)',
         stepsTitle: 'Booking steps, in order', stepsSub: 'Tick them off as you go (saved in this browser). Book the cheap seats first: some have only a few left.',
         resTitle: 'All prices we found', resSub: 'Everything we checked, so you can compare. Click to show each list. ✓ = our pick.',
-        foodTitle: 'Halal food, prayer, money and photo tips', foodSub: 'Vienna is easy for halal food; in Prague it is better to plan ahead.',
+        foodTitle: 'Halal food, prayer, money, cafés, traps and emergency tips', foodSub: 'Vienna is easy for halal food; in Prague it is better to plan ahead.',
         footer: 'Prices checked 3 Dec 2026 on bahn.de, westbahn.at, regiojet.com, flixbus.de, hostelworld.com and airbnb.com. Opening hours are approximate: check official websites, especially for 24–26 Dec and 1 Jan. Map tiles © Esri, © OpenStreetMap contributors.',
         lgVie: 'Vienna', lgPra: 'Prague', lgMove: 'Travel day', lgHol: 'Public holiday (some places closed)',
         total: 'Estimated total'
@@ -414,13 +419,13 @@
         lenTitle: 'ليه ٨ ليالي؟ قارن مدة الرحلة', lenSub: 'شيلنا الأيام الزيادة اللي مش محتاجينها. فيينا محتاجة ~٣ أيام، وبراغ ~٣ أيام + ليلة رأس السنة.',
         staysTitle: 'هننام فين · الدخول والخروج', staysSub: 'بتتغير حسب الخطة اللي فوق. الأسعار حقيقية (Hostelworld / Airbnb، ٣ ديسمبر). احجز بإلغاء مجاني.',
         nights: 'ليالي', checkin: 'تسجيل الدخول', checkout: 'تسجيل الخروج', area: 'المنطقة', hotel: 'الهوستيل المحجوز', address: 'العنوان', conf: 'رقم الحجز', price: 'السعر', notBooked: 'لسه متحجزش', toBook: 'محتاج حجز', realPrice: 'سعر حقيقي · ٣ ديسمبر', est: 'تقديري', topPick: 'الاختيار الأول', altPick: 'اختيارات احتياطي', openHw: 'افتح على Hostelworld ↗', openAb: 'افتح على Airbnb ↗', note: 'ملحوظة',
-        allDays: 'كل الأيام', day: 'يوم', gmaps: 'افتح اليوم ده على خرائط جوجل ↗',
+        allDays: 'كل الأيام', day: 'يوم', gmaps: 'افتح اليوم ده على خرائط جوجل ↗', linksTitle: '🔗 لينكات مفيدة', mapPin: '📍 الخريطة', routeFrom: '🧭 الطريق من المحطة اللي قبلها',
         mapNote: 'الأرقام = ترتيب الزيارة. الخطوط مستقيمة بين الأماكن؛ استخدم زرار خرائط جوجل للطريق الحقيقي. 📷 = مكان تصوير.',
         budgetTitle: 'الميزانية (لوحدك)', budgetSub: '✓ = سعر حقيقي اتشاف يوم ٣ ديسمبر. الباقي تقديري.',
         sightsTitle: 'اعرض أسعار المزارات والتذاكر', thSight: 'المزار / التذكرة', thCity: 'المدينة', thPrice: 'السعر (تقريبي)',
         stepsTitle: 'خطوات الحجز بالترتيب', stepsSub: 'علّم على كل خطوة لما تخلصها (بتتحفظ في المتصفح ده). احجز الكراسي الرخيصة الأول: بعضها فاضل منه قليل.',
         resTitle: 'كل الأسعار اللي لقيناها', resSub: 'كل حاجة اتشافت عشان تقارن. اضغط عشان تفتح كل قايمة. ✓ = اختيارنا.',
-        foodTitle: 'أكل حلال، صلاة، فلوس، ونصايح تصوير', foodSub: 'في فيينا الأكل الحلال سهل؛ في براغ الأحسن تخطط قبلها.',
+        foodTitle: 'أكل حلال، صلاة، فلوس، كافيهات، فخاخ وطوارئ', foodSub: 'في فيينا الأكل الحلال سهل؛ في براغ الأحسن تخطط قبلها.',
         footer: 'الأسعار اتشافت يوم ٣ ديسمبر ٢٠٢٦ على bahn.de و westbahn.at و regiojet.com و flixbus.de و hostelworld.com و airbnb.com. مواعيد الفتح تقريبية: راجع المواقع الرسمية خصوصًا ٢٤–٢٦ ديسمبر و١ يناير. الخريطة © Esri، © OpenStreetMap.',
         lgVie: 'فيينا', lgPra: 'براغ', lgMove: 'يوم سفر', lgHol: 'عطلة رسمية (أماكن مقفولة)',
         total: 'الإجمالي التقريبي'
@@ -556,7 +561,7 @@
         { t: '12:48', k: 'travel', ll: P.vieHbf, n: ['Wien Hauptbahnhof · lunch here', 'محطة فيينا · اتغدى هنا'], d: ['Today shops close ~13:00 and only ~1 in 5 restaurants open tonight. Station shops stay open: buy breakfast for 25–26 Dec here. Buy the 7-day digital ticket in WienMobil (€25.20; the 72-hour ticket no longer exists).', 'النهارده المحلات بتقفل ~١٣:٠٠ وبس مطعم من كل ٥ فاتح بالليل. محلات المحطة فاتحة: اشتري فطار ٢٥–٢٦ هنا. اشتري تذكرة ٧ أيام ديجيتال من WienMobil (٢٥٫٢٠ €؛ تذكرة ٧٢ ساعة اتلغت).'] },
         { t: '13:45', k: 'hotel', h: 'vie', ll: P.vieHostel, n: ['Hostel · leave bags', 'الهوستيل · سيب الشنط'], d: ['Check in from ~15:00; change into warm layers', 'الدخول من ~١٥:٠٠؛ البس طبقات تقيلة'] },
         { t: '14:45', k: 'photo', ll: [48.2085, 16.3731], n: ["St. Stephen's Cathedral", 'كاتدرائية القديس ستيفان'], d: ['Main hall free · climb the South Tower (343 steps, ~€7) for the roof view, if open today · may close early for Christmas services', 'القاعة الرئيسية مجانًا · اطلع البرج الجنوبي (٣٤٣ سلمة، ~٧ €) للمنظر من فوق لو فاتح · ممكن تقفل بدري لصلوات الكريسماس'] },
-        { t: '15:30', k: 'photo', ll: [48.2087, 16.3697], n: ['Graben → Kohlmarkt', 'غرابن ← كولماركت'], d: ['Christmas chandeliers; streets quiet as people go home', 'ثريات الكريسماس؛ الشوارع بتهدى والناس بتروح'] },
+        { t: '15:30', k: 'photo', ll: [48.2087, 16.3697], n: ['Graben → Kohlmarkt', 'غرابن ← كولماركت'], d: ['Christmas chandeliers; streets quiet as people go home · Demel cake shop is at Kohlmarkt 14 (may close early today)', 'ثريات الكريسماس؛ الشوارع بتهدى والناس بتروح · محل حلويات ديميل في Kohlmarkt 14 (ممكن يقفل بدري النهارده)'] },
         { t: '16:05', k: 'photo', ll: [48.2080, 16.3667], n: ['Michaelerplatz + Hofburg · blue hour ✨', 'ميدان ميخائيل + هوفبورغ · الساعة الزرقا ✨'], d: ['Sunset 16:05, best light until ~16:45 · wow shot of the Hofburg dome', 'الغروب ١٦:٠٥، أحلى إضاءة لحد ~١٦:٤٥ · صورة واو لقبة هوفبورغ'] },
         { t: '17:30', k: 'food', ll: [48.2110, 16.3380], n: ['Dinner · Türkis Express (döner, halal)', 'العشا · Türkis Express (دونر، حلال)'], d: ['Next to St. Stephen\'s, open until midnight · or Ferhat Döner / Kent · then early night', 'جنب ستيفان، فاتح لنص الليل · أو Ferhat Döner / Kent · وبعدها نوم بدري'] }
       ]},
@@ -577,7 +582,8 @@
         { t: '12:15', k: 'food', ll: [48.1985, 16.3631], n: ['Lunch · Ali Grillhouse (Turkish grill)', 'الغدا · Ali Grillhouse (مشويات تركي)'], d: ['U4 from Schönbrunn to Karlsplatz · next to the Opera', 'U4 من شونبرون لكارلسبلاتس · جنب الأوبرا'] },
         { t: '13:45', k: 'photo', ll: [48.2066, 16.3637], n: ['Hofburg + Heldenplatz', 'قصر هوفبورغ + ميدان الأبطال'], d: ['', ''] },
         { t: '14:15', k: 'photo', ll: [48.2063, 16.3667], n: ['State Hall, National Library (indoors) ✨', 'القاعة الكبرى، المكتبة الوطنية (جوه) ✨'], d: ['~€10 · one of the most beautiful libraries in the world · check 26 Dec hours', '~١٠ € · من أجمل المكتبات في العالم · اتأكد من مواعيد ٢٦ ديسمبر'] },
-        { t: '15:20', k: 'photo', ll: [48.2045, 16.3686], n: ['Albertina terrace → State Opera', 'تراس ألبرتينا ← الأوبرا'], d: ['Free terrace view over the Opera', 'منظر مجاني على الأوبرا من التراس'] },
+        { t: '15:00', k: 'food', ll: [48.2039, 16.3694], n: ['Café break · Sachertorte at Café Sacher ☕', 'استراحة كافيه · ساخر تورته في كافيه ساخر ☕'], d: ['Behind the Opera · warm up before blue hour · queue often 30–40 min: book online, or Café Mozart opposite / Demel on Kohlmarkt', 'ورا الأوبرا · ادفى قبل الساعة الزرقا · الطابور غالبًا ٣٠–٤٠ دقيقة: احجز أونلاين، أو Café Mozart اللي قدامه / ديميل في كولماركت'] },
+        { t: '15:45', k: 'photo', ll: [48.2045, 16.3686], n: ['Albertina terrace → State Opera', 'تراس ألبرتينا ← الأوبرا'], d: ['Free terrace view over the Opera', 'منظر مجاني على الأوبرا من التراس'] },
         { t: '16:05', k: 'photo', ll: [48.1983, 16.3719], n: ['Karlskirche · blue hour ✨', 'كنيسة كارلسكيرشه · الساعة الزرقا ✨'], d: ['Church reflected in the pond · tripod', 'الكنيسة منعكسة في المية · ترايبود'] },
         { t: '16:45', k: 'photo', ll: [48.2108, 16.3576], n: ['Rathausplatz Christmas market ✨', 'سوق كريسماس الرتهاوس ✨'], d: ['Biggest market, open until 26 Dec · city hall lit up · ask for Kinderpunsch (no alcohol)', 'أكبر سوق، فاتح لحد ٢٦ ديسمبر · مبنى البلدية منور · اطلب Kinderpunsch (من غير كحول)'] },
         { t: '17:45', k: 'food', n: ['Dinner · Asala Halal Food (5 min walk), then Opera or pack', 'العشا · Asala Halal Food (٥ دقايق مشي)، وبعدين الأوبرا أو تجهيز الشنطة'], d: ['Opera standing place ~€15 (Best deal) · sleep by 22:30: train at 06:39', 'تذكرة وقوف في الأوبرا ~١٥ € (أحسن صفقة) · نام قبل ٢٢:٣٠: القطر ٠٦:٣٩'] }
@@ -684,6 +690,11 @@
       ['Můj vlak (České dráhy)', ['Kutná Hora train ticket and times', 'تذكرة ومواعيد قطر كوتنا هورا'], 0],
       ['ÖBB + FlixBus', ['Backup trains and buses if you miss one', 'قطارات وأتوبيسات احتياطي لو فاتك واحد'], 0],
       ['Hostelworld / Airbnb', ['Booking, address, chat with the hostel or host', 'الحجز، العنوان، والكلام مع الهوستيل أو المضيف'], 0],
+      ['ivie (Vienna Tourist Board)', ['Free official Vienna guide: audio walks (e.g. the Ringstrasse) and what to see nearby. Needs data', 'دليل فيينا الرسمي ببلاش: جولات صوتية (زي الرينجشتراسه) وإيه اللي جنبك. محتاج نت'], 0],
+      ['Bolt / Uber / Liftago', ['Prague rides with the price shown before you go: never hail a street taxi', 'مشاوير براغ والسعر قدامك قبل ما تركب: متوقفش تاكسي من الشارع'], 0],
+      ['Mapy.com', ['Excellent offline maps for Czechia: Prague, Kutná Hora, Český Krumlov', 'خرائط أوفلاين ممتازة للتشيك: براغ، كوتنا هورا، تشيسكي كروملوف'], 0],
+      ['Google Translate', ['Download German + Czech offline; point the camera at menus and signs', 'نزّل الألماني والتشيكي أوفلاين؛ وجّه الكاميرا على المنيو واليافطات'], 0],
+      ['Too Good To Go', ['Cheap surprise bags from bakeries and cafés in both cities (check what is inside)', 'شنط مفاجأة رخيصة من المخابز والكافيهات في المدينتين (شوف اللي جواها)'], 0],
       ['Zabihah + a prayer app', ['Halal places and prayer times', 'أماكن حلال ومواعيد الصلاة'], 0]
     ];
     var cityMoves = [
@@ -833,6 +844,53 @@
       ], note: ['You chose shared dorm beds, so these are only for comparison.', 'إنت اخترت سرير مشترك، فدول للمقارنة بس.'] }
     ];
 
+    var usefulLinks = [
+      [['🧭 Plan any route (place to place)', '🧭 خطط أي طريق (من مكان لمكان)'], [
+        [['Google Maps directions', 'اتجاهات خرائط جوجل'], 'https://www.google.com/maps/dir/'],
+        [['Wiener Linien route planner (Vienna)', 'مخطط طرق Wiener Linien (فيينا)'], 'https://www.wienerlinien.at/en'],
+        [['PID journey planner (Prague)', 'مخطط رحلات PID (براغ)'], 'https://pid.cz/en/'],
+        [['IDOS: all Czech trains + buses', 'IDOS: كل قطارات وأتوبيسات التشيك'], 'https://idos.cz/en/'],
+        [['DB: trains in Europe', 'DB: قطارات أوروبا'], 'https://int.bahn.de/en'],
+        [['ÖBB: Austrian trains', 'ÖBB: قطارات النمسا'], 'https://www.oebb.at/en/'],
+        [['RegioJet', 'RegioJet'], 'https://regiojet.com'],
+        [['FlixBus', 'فليكس باص'], 'https://www.flixbus.com'],
+        [['Mapy.com (offline maps, Czechia)', 'Mapy.com (خرائط أوفلاين، التشيك)'], 'https://mapy.com']
+      ]],
+      [['🇦🇹 Vienna sites', '🇦🇹 مواقع فيينا'], [
+        [['Vienna tourist info', 'معلومات فيينا السياحية'], 'https://www.wien.info/en'],
+        [['St. Stephen\'s Cathedral', 'كاتدرائية ستيفان'], 'https://stephansdom-wien.at/'],
+        [['Schönbrunn tickets', 'تذاكر شونبرون'], 'https://www.schoenbrunn.at/en/'],
+        [['Belvedere tickets', 'تذاكر البلفيدير'], 'https://www.belvedere.at/en'],
+        [['State Hall, National Library', 'القاعة الكبرى، المكتبة الوطنية'], 'https://www.onb.ac.at/en/museums/state-hall'],
+        [['Albertina', 'ألبرتينا'], 'https://www.albertina.at/en/'],
+        [['Riesenrad (Ferris wheel)', 'عجلة ريزنراد'], 'https://wienerriesenrad.com/en/home/'],
+        [['State Opera (standing places)', 'الأوبرا (تذاكر الوقوف)'], 'https://www.wiener-staatsoper.at/en/'],
+        [['Café Sacher (book a table)', 'كافيه ساخر (احجز ترابيزة)'], 'https://sacher.com/en/restaurants/cafe-sacher-wien/'],
+        [['Demel', 'ديميل'], 'https://www.demel.com/en'],
+        [['Islamic Centre Vienna', 'المركز الإسلامي في فيينا'], 'https://www.izwien.at/'],
+        [['Night pharmacy finder (apo24.at)', 'دور على صيدلية بالليل (apo24.at)'], 'https://www.apo24.at']
+      ]],
+      [['🇨🇿 Prague sites', '🇨🇿 مواقع براغ'], [
+        [['Prague tourist info', 'معلومات براغ السياحية'], 'https://prague.eu/en/'],
+        [['Prague Castle tickets', 'تذاكر قلعة براغ'], 'https://www.hrad.cz/en'],
+        [['Strahov Library', 'مكتبة ستراهوف'], 'https://www.strahovskyklaster.cz/en'],
+        [['Sedlec Ossuary (Kutná Hora)', 'كنيسة العظام (كوتنا هورا)'], 'https://www.sedlec.info/en/'],
+        [['Night pharmacies (prague.eu)', 'صيدليات بالليل (prague.eu)'], 'https://www.prague.eu/en/object/places/3649/pharmacies-with-after-hours-service'],
+        [['Honest Guide (Prague scams, YouTube)', 'Honest Guide (النصب في براغ، يوتيوب)'], 'https://www.youtube.com/@HonestGuide'],
+        [['Bolt (rides)', 'Bolt (مشاوير)'], 'https://bolt.eu'],
+        [['Liftago (licensed taxis)', 'Liftago (تاكسي مرخص)'], 'https://www.liftago.com']
+      ]],
+      [['📱 App websites', '📱 مواقع التطبيقات'], [
+        [['DB Navigator', 'DB Navigator'], 'https://www.bahn.de/service/mobile/db-navigator'],
+        [['WienMobil', 'WienMobil'], 'https://www.wienerlinien.at/wienmobil-app'],
+        [['ivie (Vienna guide)', 'ivie (دليل فيينا)'], 'https://www.wien.info/en/travel-info/ivie-app/ivie-app-349196'],
+        [['Google Translate', 'ترجمة جوجل'], 'https://translate.google.com'],
+        [['Too Good To Go', 'Too Good To Go'], 'https://www.toogoodtogo.com'],
+        [['Zabihah (halal places)', 'Zabihah (أماكن حلال)'], 'https://www.zabihah.com'],
+        [['Revolut', 'Revolut'], 'https://www.revolut.com']
+      ]]
+    ];
+
     var tips = [
       { h: ['❄️ A realistic winter day', '❄️ يوم واقعي في الشتا'], li: [
         ['Daylight is only ~07:50–16:05. Wow photos: 07:30–09:30 and 15:30–16:45. Indoor sights and food at midday.', 'النور بس ~٧:٥٠–١٦:٠٥. صور الواو: ٧:٣٠–٩:٣٠ و١٥:٣٠–١٦:٤٥. المزارات الداخلية والأكل في نص اليوم.'],
@@ -871,6 +929,38 @@
         ['Small tripod for blue hour and fireworks. Usually not allowed inside museums and churches.', 'ترايبود صغير للساعة الزرقا والألعاب النارية. غالبًا ممنوع جوه المتاحف والكنايس.'],
         ['Cold drains batteries: carry spares inside your jacket. Drones are banned in both centres.', 'البرد بيخلص البطارية: خلي الاحتياطي جوه الجاكيت. الدرون ممنوع في وسط المدينتين.'],
         ['Dorms: bring a padlock, earplugs and a sleep mask; lock the camera in the locker.', 'الأوض المشتركة: خد قفل، سدادات ودن، وقناع نوم؛ اقفل على الكاميرا في الدولاب.']
+      ]},
+      { h: ['☕ Viennese cafés: warm up + Sachertorte', '☕ كافيهات فيينا: ادفى + ساخر تورته'], li: [
+        ['Café Sacher (Philharmoniker Str. 4, behind the Opera): the original Sachertorte, open daily ~08:00–22:00. The queue is often 30–40 min: go at opening or book a table online. It is in the plan on 26 Dec.', 'كافيه ساخر (Philharmoniker Str. 4، ورا الأوبرا): ساخر تورته الأصلية، فاتح كل يوم ~٠٨:٠٠–٢٢:٠٠. الطابور غالبًا ٣٠–٤٠ دقيقة: روح أول ما يفتح أو احجز ترابيزة أونلاين. موجود في الخطة يوم ٢٦ ديسمبر.'],
+        ['Demel (Kohlmarkt 14, next to the Hofburg): the old royal cake shop, ~10:00–19:00. You walk past it on 24 Dec (may close early that day) and again on 26 Dec.', 'ديميل (Kohlmarkt 14، جنب هوفبورغ): محل الحلويات الملكي القديم، ~١٠:٠٠–١٩:٠٠. هتعدي عليه يوم ٢٤ (ممكن يقفل بدري اليوم ده) وتاني يوم ٢٦.'],
+        ['Café Central (Herrengasse 14) was closed for renovation from March 2026 "until winter 2026": check before you go. Its pop-up meanwhile: Café Decentral, Palais Harrach, Freyung 3.', 'كافيه سنترال (Herrengasse 14) كان مقفول للتجديد من مارس ٢٠٢٦ "لحد شتا ٢٠٢٦": اتأكد قبل ما تروح. البديل المؤقت: Café Decentral في Palais Harrach، Freyung 3.'],
+        ['Shorter queues: Café Frauenhuber (Himmelpfortgasse 6) or Café Mozart (opposite Sacher). One coffee lets you sit as long as you like; say "Zahlen, bitte" to get the bill.', 'طوابير أقل: Café Frauenhuber (Himmelpfortgasse 6) أو Café Mozart (قدام ساخر). بقهوة واحدة تقعد براحتك؛ قول "Zahlen, bitte" عشان الحساب.'],
+        ['Halal-friendly sweets: Sachertorte, Apfelstrudel, Kaiserschmarrn, hot chocolate. Ask about gelatine in cream and mousse cakes.', 'حلويات مناسبة: ساخر تورته، شترودل، كايزرشمارن، شوكولاتة سخنة. اسأل عن الجيلاتين في الكيك اللي فيه كريمة أو موس.']
+      ]},
+      { h: ['🚨 Vienna: traps + local rules', '🚨 فيينا: فخاخ + قواعد البلد'], li: [
+        ['People in Mozart costumes near St. Stephen\'s, Kärntner Straße and the Opera sell expensive "palace concert" tickets (often €55–85). Say "Nein, danke" and keep walking. For real music: the Opera standing place (in the plan), musikverein.at or konzerthaus.at.', 'ناس لابسين زي موتسارت جنب ستيفان وشارع كيرنتنر والأوبرا بيبيعوا تذاكر "حفلات قصور" غالية (غالبًا ٥٥–٨٥ €). قول "Nein, danke" وكمّل مشي. للموسيقى الحقيقية: تذكرة الوقوف في الأوبرا (في الخطة)، أو musikverein.at أو konzerthaus.at.'],
+        ['Pickpockets work St. Stephen\'s Square, the Christmas markets, Naschmarkt and the U1 at Karlsplatz. Phone in a zipped front pocket, bag in front of you.', 'النشالين بيشتغلوا في ميدان ستيفان، أسواق الكريسماس، ناشماركت، وخط U1 في كارلسبلاتس. الموبايل في جيب قدامي بسوستة، والشنطة قدامك.'],
+        ['Many restaurants and cafés now charge for tap water (up to €3.60 for 0.5 l) and for each piece of bread from the basket. If you don\'t want it, say so or ask first.', 'مطاعم وكافيهات كتير بقت بتحاسب على مية الحنفية (لحد ٣٫٦٠ € لنص لتر) وعلى كل حتة عيش من السلة. لو مش عايزها قول، أو اسأل الأول.'],
+        ['Tipping: round up ~5–10% and say the total when you pay (bill €18 → "Zwanzig, bitte" = make it €20).', 'البقشيش: قرّب ~٥–١٠٪ وقول المبلغ الكلي وانت بتدفع (الحساب ١٨ € ← "Zwanzig, bitte" = خليها ٢٠ €).'],
+        ['U-Bahn: no eating inside the trains (€50 fee; food in a closed box is fine). Stand on the right on escalators. Ticket checks are often plain-clothes: keep the WienMobil ticket ready.', 'المترو: ممنوع الأكل جوه القطر (غرامة ٥٠ €؛ الأكل في علبة مقفولة عادي). اقف على اليمين في السلم الكهربا. التفتيش غالبًا بلبس مدني: خلي تذكرة WienMobil جاهزة.']
+      ]},
+      { h: ['🚨 Prague: traps', '🚨 براغ: فخاخ'], li: [
+        ['Never hail a taxi on the street: since 1 Oct 2026 Prague has no maximum taxi fare, and tourists have been charged thousands of CZK for short rides. Use Bolt, Uber or Liftago (fixed price in the app; check the surge on New Year\'s Eve).', 'متوقفش تاكسي من الشارع أبدًا: من ١ أكتوبر ٢٠٢٦ مفيش حد أقصى لأجرة التاكسي في براغ، وسياح اتحاسبوا بآلاف الكرونات على مشاوير قصيرة. استخدم Bolt أو Uber أو Liftago (السعر ثابت في التطبيق؛ شوف زيادة الأسعار ليلة رأس السنة).'],
+        ['Check the bill: some places add a service charge or charge for bread / couvert. Tip ~10% only if service is not already on it.', 'راجع الحساب: أماكن بتضيف رسوم خدمة أو بتحاسب على العيش / الكوفير. البقشيش ~١٠٪ بس لو الخدمة مش محسوبة.'],
+        ['Pickpockets: Charles Bridge, Old Town Square (Astronomical Clock), busy trams and the New Year\'s Eve crowds.', 'النشالين: جسر تشارلز، ميدان المدينة القديمة (الساعة الفلكية)، الترام الزحمة، وزحمة ليلة رأس السنة.'],
+        ['Before the trip, watch a few "Honest Guide" videos on YouTube: a local explains Prague scams in short clips.', 'قبل السفر اتفرج على كام فيديو من "Honest Guide" على يوتيوب: واحد من براغ بيشرح النصب هناك في فيديوهات قصيرة.']
+      ]},
+      { h: ['🆘 Emergency, health + phone', '🆘 الطوارئ، الصحة + الموبايل'], li: [
+        ['112 works in both countries (EU emergency number, English OK). Austria: police 133, ambulance 144. Czechia: ambulance 155, police 158.', '١١٢ شغال في البلدين (رقم طوارئ الاتحاد الأوروبي، بيتكلموا إنجليزي). النمسا: شرطة ١٣٣، إسعاف ١٤٤. التشيك: إسعاف ١٥٥، شرطة ١٥٨.'],
+        ['Night pharmacy: in Austria call 1455 or search your area on apo24.at. In Prague see "pharmacies with after-hours service" on prague.eu (Palackého 5, near Wenceslas Square, is the best known).', 'صيدلية بالليل: في النمسا اتصل ١٤٥٥ أو دور على منطقتك في apo24.at. في براغ شوف "pharmacies with after-hours service" على prague.eu (Palackého 5 جنب ميدان فاتسلاف أشهرهم).'],
+        ['With German public insurance, the EHIC on the back of your card covers necessary treatment in Austria and Czechia. Keep photos of it and of your passport / residence permit.', 'لو عندك تأمين صحي حكومي ألماني، الـEHIC على ضهر الكارت بيغطي العلاج الضروري في النمسا والتشيك. خلي صورة منه ومن الباسبور / الإقامة على الموبايل.'],
+        ['EU roaming is free with a German SIM. Screenshot the hostel addresses and tickets in case you lose signal or battery.', 'الرومينج ببلاش في أوروبا بالخط الألماني. خد سكرين شوت لعناوين الهوستيلات والتذاكر لو الشبكة أو البطارية فصلت.'],
+        ['Public toilets usually cost ~€0.50–1 in Vienna and ~20 CZK in Prague. Free ones: museums, train stations sometimes, and cafés where you order something.', 'الحمامات العامة غالبًا ~٠٫٥٠–١ € في فيينا و~٢٠ كرونة في براغ. ببلاش: المتاحف، أحيانًا المحطات، والكافيهات لو طلبت حاجة.']
+      ]},
+      { h: ['🗣️ Handy words', '🗣️ كلمات مفيدة'], li: [
+        ['German (Vienna): Grüß Gott = hello · Danke = thanks · Bitte = please · Zahlen, bitte = the bill, please · Leitungswasser = tap water.', 'ألماني (فيينا): Grüß Gott = أهلًا · Danke = شكرًا · Bitte = لو سمحت · Zahlen, bitte = الحساب لو سمحت · Leitungswasser = مية حنفية.'],
+        ['German food: Ist das halal? = is this halal? · Ohne Schweinefleisch = without pork · Ohne Alkohol = without alcohol.', 'ألماني للأكل: Ist das halal? = ده حلال؟ · Ohne Schweinefleisch = من غير لحم خنزير · Ohne Alkohol = من غير كحول.'],
+        ['Czech (Prague): Dobrý den = hello · Děkuji = thanks · Prosím = please · Zaplatím, prosím = the bill, please · Bez vepřového = without pork.', 'تشيكي (براغ): Dobrý den = أهلًا · Děkuji = شكرًا · Prosím = لو سمحت · Zaplatím, prosím = الحساب لو سمحت · Bez vepřového = من غير لحم خنزير.']
       ]}
     ];
 
@@ -1077,14 +1167,18 @@
       shown.forEach(function (x) {
         var blk = el('div', 'day-block');
         blk.append(el('div', 'day-title', '<span class="dot" style="background:' + x.d.color + '"></span>' + t('day') + ' ' + (x.i + 1) + ' · ' + esc(L(x.d.ti)) + ' <small>' + longDate(x.d.d) + '</small>'));
-        var n = 0;
+        var n = 0, prevLL = null;
         x.d.s.forEach(function (s0, si) {
           var s = stopOf(s0);
           var hasLL = !!s.ll; if (hasLL) n++;
           var row = el('div', 'stop' + (hasLL ? ' clickable' : ''));
           row.innerHTML = '<span class="tm">' + s.t + '</span>' +
             '<span class="num' + (hasLL ? '' : ' none') + '" style="background:' + x.d.color + '">' + (hasLL ? n : kindIcon[s.k]) + '</span>' +
-            '<span><span class="nm">' + (hasLL ? kindIcon[s.k] + ' ' : '') + esc(L(s.n)) + '</span>' + scoreBadge(s) + (L(s.d) ? '<br><span class="ds">' + esc(L(s.d)) + '</span>' : '') + '</span>';
+            '<span><span class="nm">' + (hasLL ? kindIcon[s.k] + ' ' : '') + esc(L(s.n)) + '</span>' + scoreBadge(s) + (L(s.d) ? '<br><span class="ds">' + esc(L(s.d)) + '</span>' : '') +
+              (hasLL ? '<span class="stoplinks"><a href="https://www.google.com/maps/search/?api=1&query=' + s.ll.join(',') + '" target="_blank" rel="noopener noreferrer">' + t('mapPin') + '</a>' +
+                (prevLL && prevLL.join(',') !== s.ll.join(',') ? '<a href="https://www.google.com/maps/dir/?api=1&origin=' + prevLL.join(',') + '&destination=' + s.ll.join(',') + '&travelmode=transit" target="_blank" rel="noopener noreferrer">' + t('routeFrom') + '</a>' : '') + '</span>' : '') + '</span>';
+          if (hasLL) prevLL = s.ll;
+          row.querySelectorAll('.stoplinks a').forEach(function (a) { a.addEventListener('click', function (e) { e.stopPropagation(); }); });
           if (hasLL) row.addEventListener('click', function () {
             var m = st.markers[x.i + '-' + si];
             if (m) { map.setView(s.ll, Math.max(map.getZoom(), 15)); m.openPopup(); }
@@ -1138,6 +1232,9 @@
     function renderTips() {
       document.getElementById('tips').innerHTML = tips.map(function (tp) {
         return '<article class="panel"><h3>' + esc(L(tp.h)) + '</h3><ul>' + tp.li.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul></article>';
+      }).join('');
+      document.getElementById('useful-links').innerHTML = usefulLinks.map(function (g) {
+        return '<article class="panel"><h3>' + esc(L(g[0])) + '</h3><ul>' + g[1].map(function (x) { return '<li><a href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + esc(L(x[0])) + ' ↗</a></li>'; }).join('') + '</ul></article>';
       }).join('');
     }
 
