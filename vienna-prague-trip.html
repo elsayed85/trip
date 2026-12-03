@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Vienna + Prague Trip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <style>
+    :root {
+      --ink: #15323a; --muted: #516771; --bg: #f2f6f5; --surface: #fff;
+      --deep: #0d3940; --line: #d8e4e2;
+      --vie: #f8cfbb; --vie-ink: #713c27; --vie-strong: #c2562d;
+      --pra: #a9e9dc; --pra-ink: #075448; --pra-strong: #0b7780;
+      --travel: #5b68cf; --radius: 16px; --curve: cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Cairo, sans-serif; font-size: 16px; line-height: 24px; }
+    button { font: inherit; cursor: pointer; }
+    a { color: #095f69; }
+    :focus-visible { outline: 3px solid #596bd7; outline-offset: 3px; }
+    h1, h2, h3 { margin: 0; text-wrap: balance; }
+    .wrap { width: min(1220px, calc(100% - 32px)); margin-inline: auto; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; line-height: 20px; }
+
+    header { background: var(--deep); color: #fff; padding: 24px 0 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .brand { color: #fff; text-decoration: none; font-weight: 700; }
+    .language { border: 1px solid #a5c5c5; background: #174a51; color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+    .language:hover { background: #22616a; }
+    .hero h1 { font-size: 36px; line-height: 44px; font-weight: 600; }
+    .hero p { color: #d9e9e7; margin: 12px 0 0; max-width: 720px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .chip { background: #1e555e; color: #eaf8f7; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+
+    nav.sections { position: sticky; top: 0; z-index: 1000; background: #fffffff0; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    nav.sections .wrap { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; }
+    nav.sections a { text-decoration: none; color: var(--ink); padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+    nav.sections a:hover { background: #e7f0ef; }
+
+    main { padding: 32px 0 64px; }
+    section { margin-bottom: 48px; scroll-margin-top: 64px; }
+    .section-head { margin-bottom: 16px; }
+    .section-head h2 { font-size: 24px; line-height: 32px; font-weight: 600; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); }
+
+    .notice { background: #fff4d6; border: 1px solid #f0d58c; border-radius: var(--radius); padding: 16px 20px; margin-bottom: 32px; color: #5a4309; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; }
+    .panel h3 { font-size: 18px; line-height: 26px; font-weight: 700; margin-bottom: 8px; }
+    .panel ul { margin: 0; padding-inline-start: 20px; }
+    .panel li { margin-bottom: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+
+    /* big numbers */
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .kpi b { display: block; font-size: 26px; line-height: 32px; font-weight: 700; }
+    .kpi span { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    /* calendar strip */
+    .strip { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); gap: 6px; margin-bottom: 12px; }
+    .cday { border: 0; border-radius: 10px; padding: 8px 4px; text-align: center; color: var(--ink); min-height: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform 300ms var(--curve), box-shadow 300ms var(--curve); }
+    .cday:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #123b3b1c; }
+    .cday.vie { background: var(--vie); color: var(--vie-ink); }
+    .cday.pra { background: var(--pra); color: var(--pra-ink); }
+    .cday.move { box-shadow: inset 0 0 0 3px var(--travel); }
+    .cday .wd { font-size: 12px; font-weight: 600; }
+    .cday .dn { font-size: 20px; font-weight: 700; line-height: 24px; }
+    .cday .ic { font-size: 16px; }
+    .cday .lb { font-size: 11px; line-height: 14px; font-weight: 600; }
+    .cday.hol .dn { text-decoration: underline wavy #cf9c26; text-underline-offset: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-inline-end: 6px; }
+
+    .map { height: 440px; border-radius: 12px; border: 1px solid var(--line); z-index: 0; direction: ltr; }
+    .map.tall { height: 520px; }
+    .map-note { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+    /* legs */
+    .legs { display: grid; gap: 8px; }
+    .leg { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; background: #f4f8f7; }
+    .leg .ld { font-weight: 700; font-size: 14px; }
+    .leg .lr { font-weight: 600; }
+    .leg .lm { font-size: 13px; line-height: 18px; color: var(--muted); }
+    .leg .lp { text-align: end; font-weight: 700; white-space: nowrap; }
+    .status { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fde8e1; color: #8a3418; margin-top: 4px; }
+    .status.ok { background: #d9f3ea; color: #075448; }
+    .status.est { background: #eef1f3; color: #516771; }
+
+    /* stays */
+    .stays { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .stay { border-radius: var(--radius); padding: 20px; border: 1px solid var(--line); background: #fff; }
+    .stay.vie { border-top: 6px solid var(--vie-strong); }
+    .stay.pra { border-top: 6px solid var(--pra-strong); }
+    .stay h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
+    .io { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .io div { background: #f4f8f7; border-radius: 10px; padding: 10px 12px; }
+    .io b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .io span { font-weight: 700; }
+    .fields { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; }
+    .fields div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding-bottom: 4px; }
+    .fields div > span:first-child { flex: none; font-weight: 600; }
+    .fields em { font-style: normal; color: var(--muted); text-align: end; }
+
+    /* click to show */
+    details.more { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+    details.more > summary { cursor: pointer; list-style: none; padding: 12px 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::after { content: "＋"; font-size: 18px; color: var(--muted); }
+    details.more[open] > summary::after { content: "－"; }
+    details.more > summary:hover { background: #f4f8f7; border-radius: 12px; }
+    details.more .inner { padding: 0 16px 16px; }
+
+    /* city */
+    .city-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 12px; }
+    .city-head h2 { font-size: 28px; line-height: 36px; font-weight: 700; }
+    .daytabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .daytab { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .daytab:hover { background: #eef4f3; }
+    .daytab[aria-pressed="true"] { background: var(--deep); color: #fff; border-color: var(--deep); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+    .city-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
+    .timeline { max-height: 560px; overflow-y: auto; }
+    .day-block + .day-block { margin-top: 20px; }
+    .day-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+    .day-title small { color: var(--muted); font-weight: 600; }
+    .stop { display: grid; grid-template-columns: 52px 28px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid #edf2f1; align-items: start; }
+    .stop:last-child { border-bottom: 0; }
+    .stop .tm { font-weight: 700; font-size: 14px; color: var(--muted); padding-top: 2px; }
+    .stop .num { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .stop .num.none { background: #c9d6d4 !important; color: #3f5560; font-size: 14px; }
+    .stop .nm { font-weight: 600; }
+    .stop .ds { font-size: 14px; line-height: 20px; color: var(--muted); }
+    .stop.clickable { cursor: pointer; }
+    .stop.clickable:hover .nm { text-decoration: underline; }
+    .gm { display: inline-flex; margin-top: 8px; font-size: 13px; font-weight: 700; text-decoration: none; background: #e8eaff; color: #303a9e; padding: 4px 10px; border-radius: 8px; }
+    .gm:hover { background: #d9dcff; }
+
+    /* pins */
+    .pin { width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 700 13px/26px Cairo, sans-serif; text-align: center; border: 2px solid #fff; box-shadow: 0 2px 6px #0004; }
+    .pin.photo::after { content: "📷"; position: absolute; top: -10px; right: -12px; font-size: 13px; }
+    .bigpin { padding: 4px 10px; border-radius: 8px; color: #fff; font: 700 13px/18px Cairo, sans-serif; white-space: nowrap; border: 2px solid #fff; box-shadow: 0 2px 6px #0004; display: inline-block; }
+    .leaflet-popup-content { font-family: Cairo, sans-serif; font-size: 14px; line-height: 20px; }
+
+    /* tables */
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td, th { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+    th { font-size: 13px; color: var(--muted); }
+    td.num, th.num { text-align: end; white-space: nowrap; font-weight: 600; }
+    tr.total td { font-weight: 700; font-size: 17px; border-bottom: 0; }
+    tr.pick td { background: #eaf8f3; }
+    .table-scroll { overflow-x: auto; }
+
+    /* lengths */
+    .lengths { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .len { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .len.chosen { border: 2px solid var(--pra-strong); padding: 15px; box-shadow: 0 8px 28px #0b778022; }
+    .len b.price { display: block; font-size: 24px; line-height: 32px; margin-top: 6px; }
+
+    /* checklist */
+    .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #edf2f1; }
+    .check:last-child { border-bottom: 0; }
+    .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--pra-strong); flex: none; }
+    .check.done .ct { text-decoration: line-through; color: var(--muted); }
+    .cards-3 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+
+    /* plan tiers */
+    .tiers { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .tier { text-align: start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; color: var(--ink); display: flex; flex-direction: column; gap: 6px; transition: box-shadow 300ms var(--curve), transform 300ms var(--curve); }
+    .tier:hover { transform: translateY(-2px); box-shadow: 0 8px 24px #123b3b1c; }
+    .tier[aria-pressed="true"] { border: 2px solid var(--deep); padding: 15px; box-shadow: 0 10px 30px #0d394026; }
+    .tier .tn { font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .tier .tp { font-size: 28px; line-height: 34px; font-weight: 700; }
+    .tier ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: 14px; line-height: 20px; color: var(--muted); }
+    .tier li { margin-bottom: 4px; }
+    .tier .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fff1c7; color: #6b4d00; }
+    .tier .sel { font-size: 12px; font-weight: 700; color: var(--pra-strong); }
+    .plan-pill { display: inline-block; background: var(--deep); color: #fff; border-radius: 8px; padding: 2px 10px; font-size: 13px; font-weight: 700; vertical-align: middle; }
+
+    .score { display: inline-block; min-width: 38px; text-align: center; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 6px; margin-inline-start: 6px; vertical-align: 1px; }
+    .score.s9 { background: #0d3940; color: #fff; } .score.s7 { background: #cfeee6; color: #075448; } .score.s5 { background: #eef1f3; color: #516771; }
+    .rank-row { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid #edf2f1; }
+    .rank-row:last-child { border-bottom: 0; }
+    .rank-row .big { font-size: 20px; font-weight: 700; text-align: center; border-radius: 10px; padding: 6px 0; }
+    .rank-row .rd { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--ink); }
+    .rank-row .rd:hover { background: #eef4f3; }
+    .app { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid #edf2f1; }
+    .app:last-child { border-bottom: 0; }
+    .app b { font-size: 16px; }
+    .must { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fde8e1; color: #8a3418; align-self: start; }
+    .must.opt { background: #eef1f3; color: #516771; }
+
+    .rest { padding: 12px 0; border-bottom: 1px solid #edf2f1; }
+    .rest:last-child { border-bottom: 0; }
+    .rest .rh { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; justify-content: space-between; }
+    .rest .rn { font-weight: 700; font-size: 16px; }
+    .rest .rt { font-size: 13px; color: var(--muted); }
+    .hal { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .hal.yes { background: #d9f3ea; color: #075448; } .hal.ask { background: #fff1c7; color: #6b4d00; }
+    .rest .gm { margin-top: 6px; }
+
+    footer { background: #e5eeee; padding: 24px 0; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 960px) {
+      .grid-2, .city-grid, .stays, .cards-3, .lengths, .tiers { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .timeline { max-height: none; }
+    }
+    @media (max-width: 720px) {
+      .strip { grid-template-columns: repeat(5, minmax(0,1fr)); }
+      .hero h1 { font-size: 28px; line-height: 36px; }
+      .map, .map.tall { height: 360px; }
+      .leg { grid-template-columns: 1fr auto; }
+      .leg .ld { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cday { transition: none; } }
+    .rt-gap { margin-top: 16px; }
+    .rdays { display: grid; gap: 6px; }
+    .rday { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #f4f8f7; font-size: 15px; line-height: 22px; }
+    .rleg, .rbed { padding: 12px 0; border-top: 1px solid var(--line); }
+    .rleg:first-of-type, .rbed:first-of-type { border-top: 0; }
+    .rl-h { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .rl-p { white-space: nowrap; }
+    .rl-m { margin: 4px 0 0; }
+    .rl-b { margin: 4px 0 0; }
+    .rleg ol { margin: 0; padding-inline-start: 20px; }
+    .rleg li { margin-bottom: 4px; }
+    .rcost td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+    .rcost .num { text-align: end; white-space: nowrap; }
+    .rcost tr.total td { border-bottom: 0; font-size: 18px; }
+    @media (max-width: 720px) { .rday { grid-template-columns: 1fr; gap: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="#overview" data-t="brand"></a>
+        <button id="language" class="language" type="button"></button>
+      </div>
+      <div class="hero">
+        <h1 data-t="hero"></h1>
+        <p data-t="sub"></p>
+        <div class="chips">
+          <span class="chip" data-t="chip1"></span>
+          <span class="chip" data-t="chip2"></span>
+          <span class="chip" data-t="chip3"></span>
+          <span class="chip" data-t="chip4"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sections" aria-label="Sections">
+    <div class="wrap">
+      <a href="#routes" id="nav-routes"></a>
+      <a href="#plan" data-t="navPlan"></a>
+      <a href="#overview" data-t="navOverview"></a>
+      <a href="#stays" data-t="navStays"></a>
+      <a href="#ranking" data-t="navRank"></a>
+      <a href="#vie" data-t="navVienna"></a>
+      <a href="#pra" data-t="navPrague"></a>
+      <a href="#budget" data-t="navBudget"></a>
+      <a href="#steps" data-t="navSteps"></a>
+      <a href="#apps" data-t="navApps"></a>
+      <a href="#research" data-t="navResearch"></a>
+      <a href="#eat" data-t="navEat"></a>
+      <a href="#food" data-t="navFood"></a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <aside class="notice" data-t="draft"></aside>
+
+    <section id="routes">
+      <div class="section-head" id="routes-head"></div>
+      <div class="tiers" id="route-cards"></div>
+      <div id="route-detail"></div>
+    </section>
+
+    <section id="plan">
+      <div class="section-head"><h2 data-t="planTitle"></h2><p data-t="planSub"></p></div>
+      <div class="tiers" id="tiers"></div>
+    </section>
+
+    <section id="overview">
+      <div class="section-head"><h2 data-t="ovTitle"></h2><p data-t="ovSub"></p></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="strip" id="strip"></div>
+      <div class="legend" id="legend"></div>
+      <div class="grid-2">
+        <div class="panel"><div id="map-overview" class="map"></div><p class="map-note" data-t="ovMapNote"></p></div>
+        <div class="panel">
+          <h3 data-t="legsTitle"></h3>
+          <div class="legs" id="legs"></div>
+        </div>
+      </div>
+      <details class="more" id="lengths-box">
+        <summary data-t="lenTitle"></summary>
+        <div class="inner"><p class="muted small" data-t="lenSub" style="margin-top:0"></p><div class="lengths" id="lengths"></div></div>
+      </details>
+    </section>
+
+    <section id="stays">
+      <div class="section-head"><h2 data-t="staysTitle"></h2><p data-t="staysSub"></p></div>
+      <div class="stays" id="stay-cards"></div>
+    </section>
+
+    <section id="ranking">
+      <div class="section-head"><h2 data-t="rankTitle"></h2><p data-t="rankSub"></p></div>
+      <div class="stays" id="rank-cards"></div>
+    </section>
+
+    <section id="vie"></section>
+    <section id="pra"></section>
+
+    <section id="budget">
+      <div class="section-head"><h2 data-t="budgetTitle"></h2><p data-t="budgetSub"></p></div>
+      <div class="panel" style="max-width:820px"><table id="budget-table"></table></div>
+      <details class="more" style="max-width:820px">
+        <summary data-t="sightsTitle"></summary>
+        <div class="inner table-scroll"><table id="sights-table"></table></div>
+      </details>
+    </section>
+
+    <section id="steps">
+      <div class="section-head"><h2 data-t="stepsTitle"></h2><p data-t="stepsSub"></p></div>
+      <div class="panel" id="checklist"></div>
+    </section>
+
+    <section id="apps">
+      <div class="section-head"><h2 data-t="appsTitle"></h2><p data-t="appsSub"></p></div>
+      <div class="grid-2">
+        <div class="panel"><h3 data-t="appsInstall"></h3><div id="app-list"></div></div>
+        <div class="panel"><h3 data-t="appsCity"></h3><div id="city-moves"></div></div>
+      </div>
+      <div id="planb"></div>
+    </section>
+
+    <section id="research">
+      <div class="section-head"><h2 data-t="resTitle"></h2><p data-t="resSub"></p></div>
+      <div id="research-list"></div>
+    </section>
+
+    <section id="eat">
+      <div class="section-head"><h2 data-t="eatTitle"></h2><p data-t="eatSub"></p></div>
+      <div class="stays" id="rest-cards"></div>
+    </section>
+
+    <section id="food">
+      <div class="section-head"><h2 data-t="foodTitle"></h2><p data-t="foodSub"></p></div>
+      <div class="cards-3" id="tips"></div>
+    </section>
+  </main>
+
+  <footer><div class="wrap" data-t="footer"></div></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ================= TEXT ================= */
+    var T = {
+      en: {
+        brand: 'Winter trip planner',
+        hero: 'Vienna 🇦🇹 + Prague 🇨🇿<br>24 December – 1 January',
+        navEat: 'Halal restaurants', eatTitle: 'Halal restaurants: shawarma, döner, Syrian and Arab', eatSub: 'Checked on Google Maps on 3 Dec (rating and number of reviews). Sorted by the day you are nearby. "Halal listed" = the place says it or a halal guide lists it; "Ask" = Arab or Turkish, probably halal, but ask "Is the meat halal?". Hours on 24–26 Dec, 31 Dec and 1 Jan may differ.', halYes: '✓ Halal listed', halAsk: 'Ask: halal?', nearDay: 'Near', mapsOpen: 'Open in Google Maps ↗', closedNote: 'Not listed: Al-Yasmin (Prague) is permanently closed. Kutná Hora has almost no halal food, so bring lunch from Prague.',
+        navRank: 'Top places', rankTitle: 'Places ranked by worth-visiting score', rankSub: 'Score out of 10 for someone who loves old streets, wow photos and food, in winter. Days follow light and walking routes, so on a cold or tired day skip the lowest scores first. Click a day to open it.', skipNote: 'skip first if tired',
+        navApps: 'Apps & transport', appsTitle: 'Apps and getting around', appsSub: 'Install these before you leave and log in at home on Wi-Fi. Tickets live in the apps, so keep the phone charged.', appsInstall: '📱 Install before you go', appsCity: '🚋 Trams and metro in each city', planBTitle: '🆘 If you miss a train or bus: Plan B for every trip', must: 'Must', useful: 'Useful',
+        navPlan: 'Pick a plan', planTitle: 'Pick your plan', planSub: 'Click a plan. The whole page (beds, map, timeline, budget) changes to match. Trains and buses are the same in all 3: they are already the fastest and cheapest options found.', chosen: '✓ Selected', recommended: 'Best value', planNow: 'Plan',
+        sub: 'Solo, trains and RegioJet only, no flights. Christmas in Vienna, New Year\'s Eve in Prague, home on 1 January with 2 rest days before work.',
+        chip1: '8 nights · 9 days · solo', chip2: '3 routes: + Český Krumlov / Prague only / + Salzburg', chip3: 'Every ride has backups', chip4: 'Total ≈ €785',
+        navOverview: 'Overview', navStays: 'Check-in / out', navVienna: 'Vienna', navPrague: 'Prague', navBudget: 'Budget', navSteps: 'Booking steps', navResearch: 'All prices found', navFood: 'Food, money & tips',
+        draft: '📝 Not booked yet. Train, bus and hostel prices were checked live on 3 Dec 2026 for 1 adult and will rise as Christmas gets closer. After booking we will add confirmation numbers here.',
+        ovTitle: 'The whole trip at a glance', ovSub: 'Click a day to jump to it. Click any "＋" box to show more.',
+        kTotal: 'Estimated total', kTransport: 'Trains + buses', kSleep: 'Beds (8 nights)', kTravel: 'Hours travelling',
+        ovMapNote: 'Lines show the order of the trips, not the exact railway route. Dashed = day trip, dotted = bus.',
+        legsTitle: 'All trips between cities',
+        lenTitle: 'Why 8 nights? Compare trip lengths', lenSub: 'We cut the extra days that were not needed. Vienna needs ~3 days, Prague ~3 days + New Year\'s Eve.',
+        staysTitle: 'Where we sleep · check-in and check-out', staysSub: 'Changes with the plan you pick above. Prices are real (Hostelworld / Airbnb, 3 Dec). Book with free cancellation.',
+        nights: 'nights', checkin: 'Check-in', checkout: 'Check-out', area: 'Area', hotel: 'Booked hostel', address: 'Address', conf: 'Confirmation', price: 'Price', notBooked: 'Not booked yet', toBook: 'To book', realPrice: 'Real price · 3 Dec', est: 'Estimate', topPick: 'Top pick', altPick: 'Backup options', openHw: 'Open on Hostelworld ↗', openAb: 'Open on Airbnb ↗', note: 'Note',
+        allDays: 'All days', day: 'Day', gmaps: 'Open this day in Google Maps ↗',
+        mapNote: 'Numbers = order of visits. Lines are straight between stops; use the Google Maps button for real walking or transit directions. 📷 = photo spot.',
+        budgetTitle: 'Budget (solo)', budgetSub: '✓ = real price found on 3 Dec. Others are estimates.',
+        sightsTitle: 'Show sights and ticket prices', thSight: 'Sight / ticket', thCity: 'City', thPrice: 'Price (approx.)',
+        stepsTitle: 'Booking steps, in order', stepsSub: 'Tick them off as you go (saved in this browser). Book the cheap seats first: some have only a few left.',
+        resTitle: 'All prices we found', resSub: 'Everything we checked, so you can compare. Click to show each list. ✓ = our pick.',
+        foodTitle: 'Halal food, prayer, money and photo tips', foodSub: 'Vienna is easy for halal food; in Prague it is better to plan ahead.',
+        footer: 'Prices checked 3 Dec 2026 on bahn.de, westbahn.at, regiojet.com, flixbus.de, hostelworld.com and airbnb.com. Opening hours are approximate: check official websites, especially for 24–26 Dec and 1 Jan. Map tiles © Esri, © OpenStreetMap contributors.',
+        lgVie: 'Vienna', lgPra: 'Prague', lgMove: 'Travel day', lgHol: 'Public holiday (some places closed)',
+        total: 'Estimated total'
+      },
+      ar: {
+        brand: 'مخطط رحلة الشتاء',
+        hero: 'فيينا 🇦🇹 + براغ 🇨🇿<br>٢٤ ديسمبر – ١ يناير',
+        navEat: 'مطاعم حلال', eatTitle: 'مطاعم حلال: شاورما، دونر، سوري وعربي', eatSub: 'اتشافت على خرائط جوجل يوم ٣ ديسمبر (التقييم وعدد المراجعات). مترتبة حسب اليوم اللي هتكون قريب منها. "حلال" = المكان بيقول كده أو دليل حلال بيذكره؛ "اسأل" = عربي أو تركي، غالبًا حلال، بس اسأل "اللحمة حلال؟". المواعيد يوم ٢٤–٢٦ ديسمبر و٣١ ديسمبر و١ يناير ممكن تختلف.', halYes: '✓ حلال', halAsk: 'اسأل: حلال؟', nearDay: 'قريب من', mapsOpen: 'افتح على خرائط جوجل ↗', closedNote: 'مش في القايمة: Al-Yasmin (براغ) قفل نهائيًا. كوتنا هورا تقريبًا مفيهاش أكل حلال، فخد غداك من براغ.',
+        navRank: 'أحسن الأماكن', rankTitle: 'الأماكن مترتبة حسب قيمة الزيارة', rankSub: 'الدرجة من ١٠ لحد بيحب الشوارع القديمة وصور الواو والأكل، في الشتا. الأيام ماشية حسب النور وطريق المشي، فلو اليوم برد أو تعبت، سيب الأقل درجة الأول. اضغط على اليوم عشان تفتحه.', skipNote: 'سيبه الأول لو تعبت',
+        navApps: 'التطبيقات والمواصلات', appsTitle: 'التطبيقات والتنقل', appsSub: 'نزّلهم قبل السفر وسجل دخول في البيت على الواي فاي. التذاكر جوه التطبيقات، فخلي الموبايل مشحون.', appsInstall: '📱 نزّل قبل السفر', appsCity: '🚋 الترام والمترو في كل مدينة', planBTitle: '🆘 لو فاتك قطر أو أتوبيس: خطة بديلة لكل رحلة', must: 'لازم', useful: 'مفيد',
+        navPlan: 'اختار الخطة', planTitle: 'اختار خطتك', planSub: 'اضغط على خطة. الصفحة كلها (النوم، الخريطة، الجدول، الميزانية) هتتغير معاها. القطارات والأتوبيسات زي بعض في التلاتة: هي أصلًا أسرع وأرخص اختيار لقيناه.', chosen: '✓ متختارة', recommended: 'أحسن قيمة', planNow: 'الخطة',
+        sub: 'لوحدك، قطارات وRegioJet بس، من غير طيران. الكريسماس في فيينا، رأس السنة في براغ، والرجوع يوم ١ يناير مع يومين راحة قبل الشغل.',
+        chip1: '٨ ليالي · ٩ أيام · لوحدك', chip2: '٣ مسارات: + كروملوف / براغ بس / + سالزبورغ', chip3: 'كل ركوبة ليها بدائل', chip4: 'الإجمالي ≈ ٧٨٥ €',
+        navOverview: 'نظرة عامة', navStays: 'الدخول والخروج', navVienna: 'فيينا', navPrague: 'براغ', navBudget: 'الميزانية', navSteps: 'خطوات الحجز', navResearch: 'كل الأسعار', navFood: 'أكل، فلوس ونصايح',
+        draft: '📝 لسه مفيش حجز. أسعار القطارات والأتوبيسات والهوستيلات اتشافت يوم ٣ ديسمبر ٢٠٢٦ لشخص واحد، وهتغلى كل ما الكريسماس يقرب. بعد الحجز هنضيف أرقام الحجز هنا.',
+        ovTitle: 'الرحلة كلها في نظرة واحدة', ovSub: 'اضغط على أي يوم عشان تروح له. اضغط على أي "＋" عشان تشوف تفاصيل أكتر.',
+        kTotal: 'الإجمالي التقريبي', kTransport: 'قطارات + أتوبيسات', kSleep: 'النوم (٨ ليالي)', kTravel: 'ساعات السفر',
+        ovMapNote: 'الخطوط بتوضح ترتيب التنقلات، مش مسار القطر بالظبط. المتقطع = رحلة يوم، المنقط = أتوبيس.',
+        legsTitle: 'كل التنقلات بين المدن',
+        lenTitle: 'ليه ٨ ليالي؟ قارن مدة الرحلة', lenSub: 'شيلنا الأيام الزيادة اللي مش محتاجينها. فيينا محتاجة ~٣ أيام، وبراغ ~٣ أيام + ليلة رأس السنة.',
+        staysTitle: 'هننام فين · الدخول والخروج', staysSub: 'بتتغير حسب الخطة اللي فوق. الأسعار حقيقية (Hostelworld / Airbnb، ٣ ديسمبر). احجز بإلغاء مجاني.',
+        nights: 'ليالي', checkin: 'تسجيل الدخول', checkout: 'تسجيل الخروج', area: 'المنطقة', hotel: 'الهوستيل المحجوز', address: 'العنوان', conf: 'رقم الحجز', price: 'السعر', notBooked: 'لسه متحجزش', toBook: 'محتاج حجز', realPrice: 'سعر حقيقي · ٣ ديسمبر', est: 'تقديري', topPick: 'الاختيار الأول', altPick: 'اختيارات احتياطي', openHw: 'افتح على Hostelworld ↗', openAb: 'افتح على Airbnb ↗', note: 'ملحوظة',
+        allDays: 'كل الأيام', day: 'يوم', gmaps: 'افتح اليوم ده على خرائط جوجل ↗',
+        mapNote: 'الأرقام = ترتيب الزيارة. الخطوط مستقيمة بين الأماكن؛ استخدم زرار خرائط جوجل للطريق الحقيقي. 📷 = مكان تصوير.',
+        budgetTitle: 'الميزانية (لوحدك)', budgetSub: '✓ = سعر حقيقي اتشاف يوم ٣ ديسمبر. الباقي تقديري.',
+        sightsTitle: 'اعرض أسعار المزارات والتذاكر', thSight: 'المزار / التذكرة', thCity: 'المدينة', thPrice: 'السعر (تقريبي)',
+        stepsTitle: 'خطوات الحجز بالترتيب', stepsSub: 'علّم على كل خطوة لما تخلصها (بتتحفظ في المتصفح ده). احجز الكراسي الرخيصة الأول: بعضها فاضل منه قليل.',
+        resTitle: 'كل الأسعار اللي لقيناها', resSub: 'كل حاجة اتشافت عشان تقارن. اضغط عشان تفتح كل قايمة. ✓ = اختيارنا.',
+        foodTitle: 'أكل حلال، صلاة، فلوس، ونصايح تصوير', foodSub: 'في فيينا الأكل الحلال سهل؛ في براغ الأحسن تخطط قبلها.',
+        footer: 'الأسعار اتشافت يوم ٣ ديسمبر ٢٠٢٦ على bahn.de و westbahn.at و regiojet.com و flixbus.de و hostelworld.com و airbnb.com. مواعيد الفتح تقريبية: راجع المواقع الرسمية خصوصًا ٢٤–٢٦ ديسمبر و١ يناير. الخريطة © Esri، © OpenStreetMap.',
+        lgVie: 'فيينا', lgPra: 'براغ', lgMove: 'يوم سفر', lgHol: 'عطلة رسمية (أماكن مقفولة)',
+        total: 'الإجمالي التقريبي'
+      }
+    };
+
+    /* ================= DATA ================= */
+    var P = {
+      tutzing: [47.9086, 11.2806], muc: [48.1402, 11.5600], mucZob: [48.1425, 11.5497],
+      vieHbf: [48.1852, 16.3757], praHln: [50.0833, 14.4353], praFlorenc: [50.0897, 14.4397],
+      kutna: [49.9628, 15.2908], vieHostel: [48.2045, 16.3492], praHostel: [50.0820, 14.4262]
+    };
+
+    var cities = {
+      vie: {
+        name: ['Vienna', 'فيينا'], country: ['Austria', 'النمسا'], flag: '🇦🇹', color: '#c2562d', cls: 'vie',
+        center: [48.205, 16.37], areaLL: P.vieHostel, areaR: 600,
+        area: ['Neubau (7th district), between the old town and Westbahnhof', 'نويباو (الحي السابع)، بين المدينة القديمة و Westbahnhof'],
+        areaWhy: ['15–20 min walk to the Hofburg and museums, buses and U-Bahn nearby, and bus 48A goes straight to the Brunnenmarkt halal food area.', '١٥–٢٠ دقيقة مشي لقصر هوفبورغ والمتاحف، أتوبيسات ومترو قريب، وأتوبيس 48A بيوصلك مباشرة لمنطقة برونن ماركت للأكل الحلال.'],
+        checkin: '2026-12-24', checkinTime: ['from ~15:00 · arrive ~13:30 and leave bags', 'من ~١٥:٠٠ · توصل ~١٣:٣٠ وتسيب الشنط'],
+        checkout: '2026-12-27', checkoutTime: ['~05:50, before the 06:39 train', '~٠٥:٥٠، قبل قطر ٠٦:٣٩'],
+        price: ['€31 / night · €93 total', '٣١ € لليلة · ٩٣ € إجمالي'],
+        pick: ['Hostel Wien – Myrthengasse (HI) · dorm bed · rating 8.1 · 1.5 km from centre', 'Hostel Wien – Myrthengasse (HI) · سرير مشترك · تقييم ٨٫١ · ١٫٥ كم من وسط البلد'],
+        alt: ['a&o Wien Hauptbahnhof €41/night (6.5) · JO&JOE €54 (8.9) · Wombat\'s €57 (9.1)', 'a&o Wien Hauptbahnhof ٤١ € (٦٫٥) · JO&JOE ٥٤ € (٨٫٩) · Wombat\'s ٥٧ € (٩٫١)'],
+        note: ['HI hostel: non-members may pay a small extra per night. Check at booking.', 'هوستيل HI: غير الأعضاء ممكن يدفعوا مبلغ صغير زيادة في الليلة. اتأكد وقت الحجز.'],
+        hw: 'https://www.hostelworld.com/pwa/s?q=Vienna,%20Austria&country=Austria&city=Vienna&type=city&id=38&from=2026-12-24&to=2026-12-27&guests=1&page=1',
+        hotel: null, address: null, conf: null
+      },
+      pra: {
+        name: ['Prague', 'براغ'], country: ['Czechia', 'التشيك'], flag: '🇨🇿', color: '#0b7780', cls: 'pra',
+        center: [50.085, 14.415], areaLL: P.praHostel, areaR: 500,
+        area: ['Wenceslas Square (New Town)', 'ميدان فاتسلاف (المدينة الجديدة)'],
+        areaWhy: ['10 min walk from the train station, 10 min to Old Town, halal places all around, and an easy walk back on New Year\'s Eve.', '١٠ دقايق مشي من المحطة، ١٠ دقايق للمدينة القديمة، أكل حلال حواليك، والرجوع مشي سهل ليلة رأس السنة.'],
+        checkin: '2026-12-27', checkinTime: ['from ~14:00 · arrive ~11:15 and leave bags', 'من ~١٤:٠٠ · توصل ~١١:١٥ وتسيب الشنط'],
+        checkout: '2027-01-01', checkoutTime: ['by ~10:00 · bags stay until the 13:30 bus', 'قبل ~١٠:٠٠ · الشنط تفضل لحد أتوبيس ١٣:٣٠'],
+        price: ['€52 / night · €260 total (includes NYE)', '٥٢ € لليلة · ٢٦٠ € إجمالي (شامل رأس السنة)'],
+        pick: ['Hostel Orange · dorm bed · rating 8.5 · 0.5 km from centre', 'هوستيل Orange · سرير مشترك · تقييم ٨٫٥ · ٠٫٥ كم من وسط البلد'],
+        alt: ['Hostel Mandarinka €55 (8.7) · Onefam Arbes €57 (9.6) · The Clock Inn €58 (9.0)', 'Mandarinka ٥٥ € (٨٫٧) · Onefam Arbes ٥٧ € (٩٫٦) · The Clock Inn ٥٨ € (٩٫٠)'],
+        note: ['Prague is pricier than Vienna this week because of New Year\'s Eve.', 'براغ أغلى من فيينا الأسبوع ده بسبب رأس السنة.'],
+        hw: 'https://www.hostelworld.com/pwa/s?q=Prague,%20Czech%20Republic&country=Czech%20Republic&city=Prague&type=city&id=19&from=2026-12-27&to=2027-01-01&guests=1&page=1',
+        hotel: null, address: null, conf: null
+      }
+    };
+
+    /* ===== 3 PLANS (stays + extras + food). Trains/buses are the same in all. ===== */
+    var tiers = {
+      low: {
+        name: ['💰 Low', '💰 توفير'], food: 20, sights: 110, city: 45,
+        gets: [
+          ['Dorm bed (4–10 people), shared bathroom, locker', 'سرير في أوضة مشتركة (٤–١٠ أشخاص)، حمام مشترك، دولاب'],
+          ['Cheapest well-located hostels (rating 8.1 and 8.5)', 'أرخص هوستيلات في مكان كويس (تقييم ٨٫١ و٨٫٥)'],
+          ['Supermarket breakfast + kebab / street food (~€20/day)', 'فطار من السوبرماركت + كباب وأكل شارع (~٢٠ € يوميًا)'],
+          ['All main sights; skip paid shows', 'كل المزارات الأساسية؛ من غير العروض المدفوعة']
+        ],
+        vie: { short: ['Hostel Myrthengasse', 'هوستيل Myrthengasse'], ll: [48.2045, 16.3492], total: 93,
+          pick: ['Hostel Wien – Myrthengasse (HI) · dorm bed · rating 8.1 · 1.5 km from centre', 'Hostel Wien – Myrthengasse (HI) · سرير مشترك · تقييم ٨٫١ · ١٫٥ كم من وسط البلد'],
+          price: ['€31 / night · €93 total', '٣١ € لليلة · ٩٣ € إجمالي'],
+          area: ['Neubau (7th district), between the old town and Westbahnhof', 'نويباو (الحي السابع)، بين المدينة القديمة و Westbahnhof'],
+          why: ['15–20 min walk to the Hofburg; bus 48A goes straight to the Brunnenmarkt halal food area.', '١٥–٢٠ دقيقة مشي لهوفبورغ؛ أتوبيس 48A بيوصل لبرونن ماركت للأكل الحلال.'],
+          alt: ['a&o Wien Hauptbahnhof €41/night (6.5) · JO&JOE €54 (8.9)', 'a&o Wien Hauptbahnhof ٤١ € (٦٫٥) · JO&JOE ٥٤ € (٨٫٩)'],
+          note: ['HI hostel: non-members may pay a small extra per night.', 'هوستيل HI: غير الأعضاء ممكن يدفعوا مبلغ صغير زيادة في الليلة.'] },
+        pra: { short: ['Hostel Orange', 'هوستيل Orange'], ll: [50.0820, 14.4262], total: 260,
+          pick: ['Hostel Orange · dorm bed · rating 8.5 · 0.5 km from centre', 'هوستيل Orange · سرير مشترك · تقييم ٨٫٥ · ٠٫٥ كم من وسط البلد'],
+          price: ['€52 / night · €260 total (includes NYE)', '٥٢ € لليلة · ٢٦٠ € إجمالي (شامل رأس السنة)'],
+          area: ['Wenceslas Square (New Town)', 'ميدان فاتسلاف (المدينة الجديدة)'],
+          why: ['10 min walk from the station and from Old Town; halal places all around.', '١٠ دقايق مشي من المحطة ومن المدينة القديمة؛ أكل حلال حواليك.'],
+          alt: ['Hostel Mandarinka €55 (8.7) · Onefam Arbes €57 (9.6)', 'Mandarinka ٥٥ € (٨٫٧) · Onefam Arbes ٥٧ € (٩٫٦)'],
+          note: ['Prague is pricier than Vienna this week because of New Year\'s Eve.', 'براغ أغلى من فيينا الأسبوع ده بسبب رأس السنة.'] }
+      },
+      best: {
+        name: ['⭐ Best deal', '⭐ أحسن صفقة'], food: 25, sights: 185, city: 45, rec: true,
+        gets: [
+          ['Top-rated hostels (9.0+) in the best spots, still a dorm bed', 'أعلى هوستيلات تقييمًا (٩٫٠+) في أحسن مكان، برضه سرير مشترك'],
+          ['Vienna: Wombat\'s at Naschmarkt, walk to the Opera, Karlskirche and halal food', 'فيينا: Wombat\'s جنب ناشماركت، مشي للأوبرا وكارلسكيرشه والأكل الحلال'],
+          ['Prague: The Clock Inn (Špálená 3), very central: 10 min to Wenceslas Square, ~15 min to Charles Bridge for sunrise', 'براغ: The Clock Inn (Špálená 3)، في قلب البلد: ١٠ دقايق لميدان فاتسلاف، ~١٥ دقيقة لجسر تشارلز للشروق'],
+          ['Best extras included: Schönbrunn inside, Opera standing place, black light theatre', 'أحسن الإضافات: جوه قصر شونبرون، الأوبرا، مسرح الضوء الأسود'],
+          ['One sit-down halal meal a day (~€25/day)', 'وجبة حلال في مطعم كل يوم (~٢٥ € يوميًا)']
+        ],
+        vie: { short: ['Wombat\'s Naschmarkt', 'Wombat\'s Naschmarkt'], ll: [48.1979, 16.3609], total: 171,
+          pick: ['Wombat\'s City Hostel Naschmarkt · dorm bed · rating 9.1 · 0.6 km from centre', 'Wombat\'s Naschmarkt · سرير مشترك · تقييم ٩٫١ · ٠٫٦ كم من وسط البلد'],
+          price: ['€57 / night · €171 total', '٥٧ € لليلة · ١٧١ € إجمالي'],
+          area: ['Naschmarkt (4th–6th district)', 'ناشماركت (الحي ٤–٦)'],
+          why: ['Walk to the Opera, Karlskirche (blue hour) and the old town; U4 to Schönbrunn direct; Naschmarkt has halal food.', 'مشي للأوبرا وكارلسكيرشه والمدينة القديمة؛ U4 لشونبرون مباشرة؛ ناشماركت فيها أكل حلال.'],
+          alt: ['JO&JOE €54 (8.9) · Ruthensteiner €67 (9.5)', 'JO&JOE ٥٤ € (٨٫٩) · Ruthensteiner ٦٧ € (٩٫٥)'],
+          note: ['Very popular hostel: book early.', 'هوستيل مطلوب جدًا: احجز بدري.'] },
+        pra: { short: ['The Clock Inn', 'The Clock Inn'], ll: [50.0806, 14.4196], total: 290,
+          pick: ['The Clock Inn · dorm bed · rating 9.0 · 0.9 km from centre', 'The Clock Inn · سرير مشترك · تقييم ٩٫٠ · ٠٫٩ كم من وسط البلد'],
+          price: ['€58 / night · €290 total (includes NYE)', '٥٨ € لليلة · ٢٩٠ € إجمالي (شامل رأس السنة)'],
+          area: ['New Town, Špálená 3 (near Národní třída)', 'المدينة الجديدة، Špálená 3 (جنب Národní třída)'],
+          why: ['Walk to Old Town, the river and Charles Bridge; easy, safe walk back on New Year\'s Eve.', 'مشي للمدينة القديمة والنهر وجسر تشارلز؛ الرجوع سهل وآمن ليلة رأس السنة.'],
+          alt: ['Onefam Arbes €57 (9.6, very social) · Hostel DownTown €76 (9.0)', 'Onefam Arbes ٥٧ € (٩٫٦، اجتماعي جدًا) · DownTown ٧٦ € (٩٫٠)'],
+          note: ['Address from Hostelworld: Špálená 3. Map pin is approximate.', 'العنوان من Hostelworld: Špálená 3. الدبوس تقريبي.'] }
+      },
+      mid: {
+        name: ['🛋️ Comfort', '🛋️ راحة'], food: 35, sights: 185, city: 55,
+        gets: [
+          ['Your own private room in a local\'s flat (Airbnb), usually shared bathroom', 'أوضة خاصة ليك في شقة (Airbnb)، الحمام غالبًا مشترك'],
+          ['Quiet sleep, camera gear safe in your room', 'نوم هادي، والكاميرا في أمان في أوضتك'],
+          ['Prague room is in Prague 4: ~20 min by tram (central rooms over NYE cost €980+)', 'أوضة براغ في Prague 4: ~٢٠ دقيقة ترام (الأوض في الوسط ليلة رأس السنة بـ٩٨٠ €+)'],
+          ['Restaurant meals (~€35/day) + all extras', 'أكل مطاعم (~٣٥ € يوميًا) + كل الإضافات']
+        ],
+        vie: { short: ['Airbnb room, Leopoldstadt', 'أوضة Airbnb، ليوبولدشتات'], ll: [48.2170, 16.3880], total: 290,
+          pick: ['Airbnb private room · Leopoldstadt (2nd district) · 4.95 ★ (181 reviews)', 'أوضة خاصة Airbnb · ليوبولدشتات (الحي ٢) · ٤٫٩٥ ★ (١٨١ تقييم)'],
+          price: ['€290 total for 3 nights (~€97 / night)', '٢٩٠ € إجمالي لـ٣ ليالي (~٩٧ € لليلة)'],
+          area: ['Leopoldstadt, near Prater and the Danube canal', 'ليوبولدشتات، جنب براتر وقناة الدانوب'],
+          why: ['U1/U2 to the centre in minutes; Prater and the Ferris wheel nearby.', 'U1/U2 لوسط البلد في دقايق؛ براتر والعجلة قريبين.'],
+          alt: ['Other well-rated rooms for these dates: €216–306 total', 'أوض تانية بتقييم عالي للتواريخ دي: ٢١٦–٣٠٦ € إجمالي'],
+          note: ['Airbnb check-in is often 15:00 with no luggage storage: ask the host first.', 'الدخول في Airbnb غالبًا ١٥:٠٠ ومفيش مكان للشنط: اسأل المضيف الأول.'] },
+        pra: { short: ['Airbnb room, Prague 4', 'أوضة Airbnb، Prague 4'], ll: [50.0600, 14.4400], total: 476,
+          pick: ['Airbnb private room · Prague 4 · 4.85 ★ (344 reviews)', 'أوضة خاصة Airbnb · Prague 4 · ٤٫٨٥ ★ (٣٤٤ تقييم)'],
+          price: ['€476 total for 5 nights (~€95 / night)', '٤٧٦ € إجمالي لـ٥ ليالي (~٩٥ € لليلة)'],
+          area: ['Prague 4 (Nusle / Pankrác)', 'Prague 4 (نوسله / بانكراتس)'],
+          why: ['Cheapest good private rooms over NYE are outside the centre; metro C / tram ~20 min.', 'أرخص أوض خاصة كويسة ليلة رأس السنة برة الوسط؛ مترو C / ترام ~٢٠ دقيقة.'],
+          alt: ['Next cheapest: €609 and €699 (Prague 4) · central Prague 1: €983+', 'اللي بعدها: ٦٠٩ € و٦٩٩ € (Prague 4) · وسط البلد Prague 1: ٩٨٣ €+'],
+          note: ['On NYE trams are packed and may be rerouted: plan the way back.', 'ليلة رأس السنة الترام زحمة وممكن يتغير مساره: خطط للرجوع.'] }
+      }
+    };
+    var tierKey = 'best';
+    try { var savedTier = localStorage.getItem('trip-tier'); if (tiers[savedTier]) tierKey = savedTier; } catch (e) {}
+    function TR() { return tiers[tierKey]; }
+    cities.vie.hw = 'https://www.hostelworld.com/pwa/s?q=Vienna,%20Austria&country=Austria&city=Vienna&type=city&id=38&from=2026-12-24&to=2026-12-27&guests=1&page=1';
+    cities.pra.hw = 'https://www.hostelworld.com/pwa/s?q=Prague,%20Czech%20Republic&country=Czech%20Republic&city=Prague&type=city&id=19&from=2026-12-27&to=2027-01-01&guests=1&page=1';
+    var abnb = {
+      vie: 'https://www.airbnb.com/s/Vienna/homes?checkin=2026-12-24&checkout=2026-12-27&adults=1&room_types%5B%5D=Private%20room&currency=EUR',
+      pra: 'https://www.airbnb.com/s/Prague/homes?checkin=2026-12-27&checkout=2027-01-01&adults=1&room_types%5B%5D=Private%20room&currency=EUR'
+    };
+
+    // k: photo | see | food | travel | hotel | pray
+    var days = [
+      { d: '2026-12-24', city: 'vie', move: true, color: '#c2562d', ti: ['Travel + Christmas Eve lights walk', 'السفر + تمشية أنوار ليلة الكريسماس'], s: [
+        { t: '07:05', k: 'travel', n: ['S6 Tutzing → München Hbf', 'S6 من توتسينغ لميونخ'], d: ['~45 min · free with your Deutschlandticket · pack sandwiches and snacks from home', '~٤٥ دقيقة · مجانًا بالدويتشلاند تيكت · خد سندوتشات وسناكس من البيت'] },
+        { t: '08:03', k: 'travel', n: ['DB ICE 1211 München → Wien', 'قطر ICE 1211 من ميونخ لفيينا'], d: ['Direct, arrives 12:48 · €29.99', 'مباشر، يوصل ١٢:٤٨ · ٢٩٫٩٩ €'] },
+        { t: '12:48', k: 'travel', ll: P.vieHbf, n: ['Wien Hauptbahnhof · lunch here', 'محطة فيينا · اتغدى هنا'], d: ['Today shops close ~13:00 and only ~1 in 5 restaurants open tonight. Station shops stay open: buy breakfast for 25–26 Dec here. Buy the 7-day digital ticket in WienMobil (€25.20; the 72-hour ticket no longer exists).', 'النهارده المحلات بتقفل ~١٣:٠٠ وبس مطعم من كل ٥ فاتح بالليل. محلات المحطة فاتحة: اشتري فطار ٢٥–٢٦ هنا. اشتري تذكرة ٧ أيام ديجيتال من WienMobil (٢٥٫٢٠ €؛ تذكرة ٧٢ ساعة اتلغت).'] },
+        { t: '13:45', k: 'hotel', h: 'vie', ll: P.vieHostel, n: ['Hostel · leave bags', 'الهوستيل · سيب الشنط'], d: ['Check in from ~15:00; change into warm layers', 'الدخول من ~١٥:٠٠؛ البس طبقات تقيلة'] },
+        { t: '14:45', k: 'photo', ll: [48.2085, 16.3731], n: ["St. Stephen's Cathedral", 'كاتدرائية القديس ستيفان'], d: ['Main hall free · climb the South Tower (343 steps, ~€7) for the roof view, if open today · may close early for Christmas services', 'القاعة الرئيسية مجانًا · اطلع البرج الجنوبي (٣٤٣ سلمة، ~٧ €) للمنظر من فوق لو فاتح · ممكن تقفل بدري لصلوات الكريسماس'] },
+        { t: '15:30', k: 'photo', ll: [48.2087, 16.3697], n: ['Graben → Kohlmarkt', 'غرابن ← كولماركت'], d: ['Christmas chandeliers; streets quiet as people go home', 'ثريات الكريسماس؛ الشوارع بتهدى والناس بتروح'] },
+        { t: '16:05', k: 'photo', ll: [48.2080, 16.3667], n: ['Michaelerplatz + Hofburg · blue hour ✨', 'ميدان ميخائيل + هوفبورغ · الساعة الزرقا ✨'], d: ['Sunset 16:05, best light until ~16:45 · wow shot of the Hofburg dome', 'الغروب ١٦:٠٥، أحلى إضاءة لحد ~١٦:٤٥ · صورة واو لقبة هوفبورغ'] },
+        { t: '17:30', k: 'food', ll: [48.2110, 16.3380], n: ['Dinner · Türkis Express (döner, halal)', 'العشا · Türkis Express (دونر، حلال)'], d: ['Next to St. Stephen\'s, open until midnight · or Ferhat Döner / Kent · then early night', 'جنب ستيفان، فاتح لنص الليل · أو Ferhat Döner / Kent · وبعدها نوم بدري'] }
+      ]},
+      { d: '2026-12-25', city: 'vie', hol: true, color: '#d9822b', ti: ['East side: art, Friday prayer, Ferris wheel', 'الناحية الشرقية: فن، صلاة الجمعة، العجلة'], s: [
+        { t: '08:30', k: 'photo', ll: [48.2072, 16.3944], n: ['Hundertwasserhaus', 'بيت هوندرتفاسر'], d: ['Empty streets on Christmas morning · outside only, free', 'الشوارع فاضية صباح الكريسماس · من برة بس، مجانًا'] },
+        { t: '09:30', k: 'see', ll: [48.1915, 16.3809], n: ['Upper Belvedere · Klimt (indoors, warm)', 'البلفيدير العلوي · كليمت (جوه، دافي)'], d: ['~€17 · palace reflected in the pond from the garden · tram O, 15 min', '~١٧ € · القصر منعكس في المية من الجنينة · ترام O، ١٥ دقيقة'] },
+        { t: '11:20', k: 'travel', n: ['Go to the Islamic Centre', 'روح المركز الإسلامي'], d: ['~35 min by U-Bahn (U1 + U6 to Neue Donau)', '~٣٥ دقيقة مترو (U1 + U6 لمحطة Neue Donau)'] },
+        { t: '12:00', k: 'pray', ll: [48.2465, 16.3960], n: ['Vienna Islamic Centre · Jumu\'ah', 'المركز الإسلامي في فيينا · صلاة الجمعة'], d: ['25 Dec is a Friday · in winter Jumu\'ah is early (~12:15): check the time on the centre\'s site', '٢٥ ديسمبر جمعة · في الشتا صلاة الجمعة بدري (~١٢:١٥): اتأكد من الميعاد على موقع المركز'] },
+        { t: '13:15', k: 'food', n: ['Lunch · Malak Al-Aqsa (Palestinian, halal)', 'الغدا · Malak Al-Aqsa (فلسطيني، حلال)'], d: ['~10 min from the mosque · sit, warm up, charge the phone', '~١٠ دقايق من المسجد · اقعد، ادفى، واشحن الموبايل'] },
+        { t: '15:15', k: 'photo', ll: [48.2166, 16.3958], n: ['Prater · Riesenrad at sunset ✨', 'براتر · عجلة ريزنراد مع الغروب ✨'], d: ['~€15 · ride 15:30–15:50 for sunset light over the city', '~١٥ € · اركب ١٥:٣٠–١٥:٥٠ عشان نور الغروب على المدينة'] },
+        { t: '16:30', k: 'photo', ll: [48.2128, 16.3810], n: ['Danube Canal walk · blue hour', 'تمشية على قناة الدانوب · الساعة الزرقا'], d: ['Lights on the water, street art on the walls', 'أنوار على المية وجرافيتي على الحيطان'] },
+        { t: '17:30', k: 'food', n: ['Dinner · Al Zaytouna (Lebanese)', 'العشا · Al Zaytouna (لبناني)'], d: ['End of the canal walk · says halal meat · book a table', 'آخر تمشية القناة · بيقول اللحمة حلال · احجز ترابيزة'] }
+      ]},
+      { d: '2026-12-26', city: 'vie', hol: true, color: '#9b3d6b', ti: ['West + centre: palace, library, blue hour', 'الغرب + الوسط: القصر، المكتبة، الساعة الزرقا'], s: [
+        { t: '08:15', k: 'photo', ll: [48.1845, 16.3122], n: ['Schönbrunn Palace · morning light', 'قصر شونبرون · نور الصبح'], d: ['Gardens open early and are free · Christmas market in front of the palace', 'الجناين بتفتح بدري ومجانًا · سوق كريسماس قدام القصر'] },
+        { t: '09:15', k: 'photo', ll: [48.1781, 16.3087], n: ['Gloriette viewpoint ✨', 'إطلالة الغلورييت ✨'], d: ['15 min uphill · the classic wow shot of the palace and city', '١٥ دقيقة طالع · صورة الواو المشهورة للقصر والمدينة'] },
+        { t: '10:30', k: 'see', ll: [48.1849, 16.3115], n: ['Palace inside (Best deal) or the market', 'جوه القصر (أحسن صفقة) أو السوق'], d: ['Imperial tour ~€30 · ~1 h, warm', 'جولة ~٣٠ € · ~ساعة، دافي'] },
+        { t: '12:15', k: 'food', ll: [48.1985, 16.3631], n: ['Lunch · Ali Grillhouse (Turkish grill)', 'الغدا · Ali Grillhouse (مشويات تركي)'], d: ['U4 from Schönbrunn to Karlsplatz · next to the Opera', 'U4 من شونبرون لكارلسبلاتس · جنب الأوبرا'] },
+        { t: '13:45', k: 'photo', ll: [48.2066, 16.3637], n: ['Hofburg + Heldenplatz', 'قصر هوفبورغ + ميدان الأبطال'], d: ['', ''] },
+        { t: '14:15', k: 'photo', ll: [48.2063, 16.3667], n: ['State Hall, National Library (indoors) ✨', 'القاعة الكبرى، المكتبة الوطنية (جوه) ✨'], d: ['~€10 · one of the most beautiful libraries in the world · check 26 Dec hours', '~١٠ € · من أجمل المكتبات في العالم · اتأكد من مواعيد ٢٦ ديسمبر'] },
+        { t: '15:20', k: 'photo', ll: [48.2045, 16.3686], n: ['Albertina terrace → State Opera', 'تراس ألبرتينا ← الأوبرا'], d: ['Free terrace view over the Opera', 'منظر مجاني على الأوبرا من التراس'] },
+        { t: '16:05', k: 'photo', ll: [48.1983, 16.3719], n: ['Karlskirche · blue hour ✨', 'كنيسة كارلسكيرشه · الساعة الزرقا ✨'], d: ['Church reflected in the pond · tripod', 'الكنيسة منعكسة في المية · ترايبود'] },
+        { t: '16:45', k: 'photo', ll: [48.2108, 16.3576], n: ['Rathausplatz Christmas market ✨', 'سوق كريسماس الرتهاوس ✨'], d: ['Biggest market, open until 26 Dec · city hall lit up · ask for Kinderpunsch (no alcohol)', 'أكبر سوق، فاتح لحد ٢٦ ديسمبر · مبنى البلدية منور · اطلب Kinderpunsch (من غير كحول)'] },
+        { t: '17:45', k: 'food', n: ['Dinner · Asala Halal Food (5 min walk), then Opera or pack', 'العشا · Asala Halal Food (٥ دقايق مشي)، وبعدين الأوبرا أو تجهيز الشنطة'], d: ['Opera standing place ~€15 (Best deal) · sleep by 22:30: train at 06:39', 'تذكرة وقوف في الأوبرا ~١٥ € (أحسن صفقة) · نام قبل ٢٢:٣٠: القطر ٠٦:٣٩'] }
+      ]},
+      { d: '2026-12-27', city: 'pra', move: true, color: '#0b7780', ti: ['Train to Prague + Old Town at sunset', 'القطر لبراغ + المدينة القديمة مع الغروب'], s: [
+        { t: '05:50', k: 'hotel', n: ['Check-out in Vienna', 'تسجيل الخروج في فيينا'], d: ['U-Bahn runs all night Saturday → Sunday · ~20 min to Wien Hbf', 'المترو شغال طول ليلة السبت ← الحد · ~٢٠ دقيقة لمحطة فيينا'] },
+        { t: '06:39', k: 'travel', n: ['RegioJet train Wien Hbf → Praha hl.n.', 'قطر RegioJet من فيينا لبراغ'], d: ['Direct, arrives 10:52 · €20.90 · free coffee ☕ · sleep on the train', 'مباشر، يوصل ١٠:٥٢ · ٢٠٫٩٠ € · قهوة مجانًا ☕ · نام في القطر'] },
+        { t: '10:52', k: 'travel', ll: P.praHln, n: ['Arrive Praha hlavní nádraží', 'الوصول لمحطة براغ الرئيسية'], d: ['Buy the 72-hour ticket in PID Lítačka (340 CZK) tomorrow; today walk', 'اشتري تذكرة ٧٢ ساعة من PID Lítačka (٣٤٠ كرونة) بكرة؛ النهارده امشي'] },
+        { t: '11:20', k: 'hotel', h: 'pra', ll: P.praHostel, n: ['Hostel · leave bags', 'الهوستيل · سيب الشنط'], d: ['', ''] },
+        { t: '12:00', k: 'food', ll: [50.0814, 14.4280], n: ['Lunch · Jaffa (Syrian, halal)', 'الغدا · Jaffa (سوري، حلال)'], d: ['Panská 4, 3 min from Wenceslas Square · ★ 4.8', 'Panská 4، ٣ دقايق من ميدان فاتسلاف · ★ ٤٫٨'] },
+        { t: '13:15', k: 'photo', ll: [50.0875, 14.4213], n: ['Powder Tower → Old Town Square', 'برج البارود ← ميدان المدينة القديمة'], d: ['Christmas market (open until 6 Jan) · Týn Church', 'سوق الكريسماس (فاتح لحد ٦ يناير) · كنيسة تين'] },
+        { t: '14:30', k: 'food', n: ['Warm-up break · hot chocolate / trdelník', 'استراحة تدفية · شوكولاتة سخنة / تردلنيك'], d: ['', ''] },
+        { t: '15:30', k: 'photo', ll: [50.0868, 14.4203], n: ['Old Town Hall Tower · sunset ✨', 'برج دار البلدية · الغروب ✨'], d: ['~€10 · queue ~20 min · the wow view of the square and Týn Church at 16:05', '~١٠ € · طابور ~٢٠ دقيقة · منظر الواو على الميدان وكنيسة تين الساعة ١٦:٠٥'] },
+        { t: '17:00', k: 'photo', ll: [50.0870, 14.4207], n: ['Astronomical Clock show + market lights', 'عرض الساعة الفلكية + أنوار السوق'], d: ['Every hour on the hour · dinner at Habibi (Na Příkopě 23) · early night', 'كل ساعة بالظبط · العشا في Habibi (Na Příkopě 23) · نوم بدري'] }
+      ]},
+      { d: '2026-12-28', city: 'pra', color: '#c2562d', ti: ['Sunrise bridge + Prague Castle + Letná', 'الجسر مع الشروق + القلعة + ليتنا'], s: [
+        { t: '07:15', k: 'photo', ll: [50.0865, 14.4114], n: ['Charles Bridge · blue hour + sunrise ✨', 'جسر تشارلز · الساعة الزرقا + الشروق ✨'], d: ['Sunrise ~08:01 · almost empty before 08:30 · the best photo in Prague', 'الشروق ~٨:٠١ · فاضي تقريبًا قبل ٨:٣٠ · أحلى صورة في براغ'] },
+        { t: '08:45', k: 'food', ll: [50.0878, 14.4036], n: ['Breakfast · Malá Strana café (warm up)', 'الفطار · كافيه في مالا سترانا (ادفى)'], d: ['', ''] },
+        { t: '09:45', k: 'see', ll: [50.0909, 14.4005], n: ['Walk up Nerudova → Prague Castle + St. Vitus', 'اطلع شارع نيرودوفا ← قلعة براغ + سانت فيتوس'], d: ['~€18 circuit · ~2 h, mostly indoors', 'تذكرة ~١٨ € · ~ساعتين، أغلبها جوه'] },
+        { t: '11:30', k: 'photo', ll: [50.0920, 14.4039], n: ['Golden Lane', 'الحارة الذهبية'], d: ['Included in the castle ticket', 'داخلة في تذكرة القلعة'] },
+        { t: '12:30', k: 'photo', ll: [50.0863, 14.3893], n: ['Strahov Library + viewpoint', 'مكتبة ستراهوف + الإطلالة'], d: ['~€8 · rooftops view over the city', '~٨ € · منظر على أسطح المدينة'] },
+        { t: '13:30', k: 'food', n: ['Lunch · go down to Malá Strana', 'الغدا · انزل لمالا سترانا'], d: ['Few halal options up at the castle: bring a snack', 'الحلال قليل فوق عند القلعة: خد سناك'] },
+        { t: '15:15', k: 'photo', ll: [50.0947, 14.4157], n: ['Letná Park viewpoint · sunset ✨', 'إطلالة حديقة ليتنا · الغروب ✨'], d: ['Classic shot of the bridges in a row · stay for blue hour', 'الصورة المشهورة للكباري ورا بعض · استنى للساعة الزرقا'] },
+        { t: '17:00', k: 'food', n: ['Dinner · The Syrian Chef', 'العشا · The Syrian Chef'], d: ['Myslíkova 18, next to The Clock Inn · ~10 km walked today', 'Myslíkova 18، جنب The Clock Inn · ~١٠ كم مشي النهارده'] }
+      ]},
+      { d: '2026-12-29', city: 'pra', color: '#9b3d6b', ti: ['Lesser Town, hills + river', 'مالا سترانا، التلال + النهر'], s: [
+        { t: '08:30', k: 'photo', ll: [50.0849, 14.4077], n: ['Kampa Island', 'جزيرة كامبا'], d: ['Quiet morning, river and bridge views', 'صباح هادي، منظر النهر والجسر'] },
+        { t: '09:00', k: 'photo', ll: [50.0862, 14.4067], n: ['John Lennon Wall', 'حيطة جون لينون'], d: ['', ''] },
+        { t: '09:45', k: 'photo', ll: [50.0835, 14.3951], n: ['Petřín hill + lookout tower', 'تل بيترين + البرج'], d: ['~€8 (skip in Low) · funicular may be closed: walk up ~20 min', '~٨ € (اختياري في التوفير) · التلفريك ممكن يكون مقفول: اطلع مشي ~٢٠ دقيقة'] },
+        { t: '12:00', k: 'food', ll: [50.0755, 14.4141], n: ['Lunch · Damascus Restaurant (Syrian)', 'الغدا · Damascus Restaurant (سوري)'], d: ['On the river by the Dancing House · tram from Újezd', 'على النهر جنب البيت الراقص · ترام من Újezd'] },
+        { t: '13:30', k: 'photo', ll: [50.0645, 14.4180], n: ['Vyšehrad fortress', 'قلعة فيشهراد'], d: ['Old walls, basilica, river views, few tourists · walk back along the Náplavka riverbank: warm up at (A)void café in an old river vault', 'أسوار قديمة، كنيسة، منظر النهر، سياح قليلين · ارجع مشي على كورنيش Náplavka: ادفى في كافيه (A)void جوه قبو قديم على النهر'] },
+        { t: '15:30', k: 'photo', ll: [50.0864, 14.4136], n: ['Old Town Bridge Tower · sunset ✨', 'برج جسر المدينة القديمة · الغروب ✨'], d: ['~€8 · view down Charles Bridge to the castle', '~٨ € · منظر على جسر تشارلز والقلعة'] },
+        { t: '17:00', k: 'food', n: ['Dinner · Istanbul Kebab + free evening', 'العشا · Istanbul Kebab + سهرة حرة'], d: ['Krakovská 19, off Wenceslas Square', 'Krakovská 19، جنب ميدان فاتسلاف'] }
+      ]},
+      { d: '2026-12-30', city: 'pra', trip: true, color: '#2f8f6f', ti: ['Day trip: Kutná Hora', 'رحلة يوم: كوتنا هورا'], s: [
+        { t: '08:30', k: 'travel', ll: P.praHln, n: ['Train Praha hl.n. → Kutná Hora', 'قطر من براغ لكوتنا هورا'], d: ['~1 h · ~€10 return · ČD app or station machine', '~ساعة · ~١٠ € رايح جاي · تطبيق ČD أو ماكينة المحطة'] },
+        { t: '09:30', k: 'travel', ll: P.kutna, n: ['Kutná Hora hl. n.', 'محطة كوتنا هورا'], d: ['', ''] },
+        { t: '09:40', k: 'see', ll: [49.9620, 15.2881], n: ['Sedlec Ossuary', 'كنيسة العظام في سيدليتس'], d: ['~€10 · chapel decorated with human bones · 10 min walk', '~١٠ € · كنيسة متزينة بعظام بشرية · ١٠ دقايق مشي'] },
+        { t: '11:00', k: 'photo', ll: [49.9446, 15.2633], n: ["St. Barbara's Church + old town ✨", 'كنيسة القديسة باربرا + البلد القديمة ✨'], d: ['Local bus or 40 min walk · the wow view from the Jesuit College terrace', 'أتوبيس محلي أو ٤٠ دقيقة مشي · منظر الواو من تراس الكلية اليسوعية'] },
+        { t: '13:00', k: 'food', n: ['Lunch', 'الغدا'], d: ['Halal is rare here: bring food from Prague or eat fish / vegetarian', 'الحلال نادر هنا: خد أكل من براغ أو كل سمك / نباتي'] },
+        { t: '14:30', k: 'travel', n: ['Train back to Prague (~15:45)', 'قطر الرجوع لبراغ (~١٥:٤٥)'], d: ['', ''] },
+        { t: '20:00', k: 'see', n: ['Black light theatre (Best deal)', 'مسرح الضوء الأسود (أحسن صفقة)'], d: ['~€30 · a typical Prague show · dinner before', '~٣٠ € · عرض مشهور في براغ · عشا قبله'] }
+      ]},
+      { d: '2026-12-31', city: 'pra', color: '#5b68cf', ti: ["New Year's Eve 🎆 (slow day, long night)", 'ليلة رأس السنة 🎆 (يوم هادي، سهرة طويلة)'], s: [
+        { t: '09:30', k: 'photo', ll: [50.0900, 14.4180], n: ['Jewish Quarter (Josefov) + Pařížská', 'الحي اليهودي (يوزيفوف) + شارع باريجسكا'], d: ['Old streets and synagogues from outside are free', 'الشوارع القديمة والمعابد من برة مجانًا'] },
+        { t: '11:00', k: 'photo', ll: [50.0897, 14.4150], n: ['Rudolfinum + Mánes Bridge view', 'رودولفينوم + منظر من كوبري مانيس'], d: ['Castle across the river in daylight', 'القلعة على الناحية التانية من النهر في النهار'] },
+        { t: '12:30', k: 'food', n: ['Lunch, then sleep 2 h at the hostel', 'الغدا، وبعدين نام ساعتين في الهوستيل'], d: ['Long cold night ahead: rest now', 'سهرة طويلة وبرد: ارتاح دلوقتي'] },
+        { t: '19:00', k: 'food', n: ['Early dinner · Damascus House (book ahead)', 'عشا بدري · Damascus House (احجز قبلها)'], d: ['Or cheap: Istanbul Kebab · OSH (Uzbek, halal) and MATOKA are open until 02:00 for later', 'أو رخيص: Istanbul Kebab · OSH (أوزبكي، حلال) و MATOKA فاتحين لـ٢:٠٠ لو جعت بعدين'] },
+        { t: '23:00', k: 'photo', ll: [50.0794, 14.4425], n: ['Riegrovy sady · midnight view', 'حديقة ريغروفي سادي · منظر نص الليل'], d: ['No official city fireworks; fireworks are banned in the historic centre. From this hill you see private fireworks in outer districts. Dress very warm · trams run all night · check pyrotechnika.praha.eu', 'مفيش ألعاب نارية رسمية، وممنوعة في وسط البلد التاريخي. من التل ده بتشوف ألعاب الناس في الأحياء البعيدة. البس تقيل جدًا · الترام شغال طول الليل · راجع pyrotechnika.praha.eu'] }
+      ]},
+      { d: '2027-01-01', city: 'pra', move: true, hol: true, color: '#d9822b', ti: ['Sleep in, empty-city photos, bus home', 'نوم متأخر، صور المدينة الفاضية، أتوبيس الرجوع'], s: [
+        { t: '10:00', k: 'hotel', n: ['Check-out · leave bags at the hostel', 'تسجيل الخروج · سيب الشنط في الهوستيل'], d: ['Many places are closed on 1 Jan', 'أماكن كتير مقفولة يوم ١ يناير'] },
+        { t: '10:30', k: 'photo', ll: [50.0865, 14.4114], n: ['Charles Bridge + Old Town in daylight', 'جسر تشارلز + المدينة القديمة في النهار'], d: ['Streets almost empty on New Year\'s morning ✨', 'الشوارع شبه فاضية صباح رأس السنة ✨'] },
+        { t: '12:00', k: 'food', n: ['Lunch + pick up bags', 'الغدا + خد الشنط'], d: ['Anatolia Grill (Na Poříčí, 5 min from Florenc bus station) · buy food for the bus', 'Anatolia Grill (Na Poříčí، ٥ دقايق من محطة أتوبيس Florenc) · اشتري أكل للأتوبيس'] },
+        { t: '13:30', k: 'travel', ll: P.praFlorenc, n: ['RegioJet bus Praha → München ZOB ☕', 'أتوبيس RegioJet من براغ لميونخ ☕'], d: ['Be at the stop by 13:10 · arrives 18:15 · €19.90 · check the exact stop on the ticket', 'كن في المحطة ١٣:١٠ · يوصل ١٨:١٥ · ١٩٫٩٠ € · اتأكد من المحطة على التذكرة'] },
+        { t: '18:30', k: 'travel', n: ['S6 Hackerbrücke → Tutzing', 'S6 من هاكربروكه لتوتسينغ'], d: ['Free with your Deutschlandticket · home ~19:30', 'مجانًا بالدويتشلاند تيكت · البيت ~١٩:٣٠'] }
+      ]}
+    ];
+    var ranking = {
+      vie: [
+        [10, ['Schönbrunn + Gloriette view', 'شونبرون + إطلالة الغلورييت'], ['Huge palace, free gardens, the classic city view', 'قصر ضخم، جناين مجانًا، والمنظر المشهور للمدينة'], 3, [48.1781, 16.3087], 'free'],
+        [9, ['State Hall, National Library', 'القاعة الكبرى، المكتبة الوطنية'], ['One of the most beautiful rooms in Europe, warm inside', 'من أجمل القاعات في أوروبا، ودافية'], 3, [48.2063, 16.3667], '~€10'],
+        [9, ["St. Stephen's + Graben / Kohlmarkt lights", 'ستيفان + أنوار غرابن وكولماركت'], ['Old-town heart with Christmas chandeliers', 'قلب البلد القديمة مع ثريات الكريسماس'], 1, [48.2085, 16.3731], 'free'],
+        [8, ['Michaelerplatz + Hofburg at blue hour', 'ميدان ميخائيل + هوفبورغ في الساعة الزرقا'], ['Imperial palace lit up, best evening photo', 'القصر الإمبراطوري منور، أحلى صورة بالليل'], 1, [48.2080, 16.3667], 'free'],
+        [8, ['Karlskirche at blue hour', 'كارلسكيرشه في الساعة الزرقا'], ['Reflection in the pond, a true wow shot', 'انعكاس في المية، صورة واو بجد'], 3, [48.1983, 16.3719], 'free'],
+        [8, ['Upper Belvedere (Klimt)', 'البلفيدير العلوي (كليمت)'], ['Baroque palace + The Kiss; warm stop', 'قصر باروك + لوحة القبلة؛ وقفة دافية'], 2, [48.1915, 16.3809], '~€17'],
+        [7, ['Hundertwasserhaus', 'بيت هوندرتفاسر'], ['Crazy colourful building, quick stop', 'مبنى ملون غريب، وقفة سريعة'], 2, [48.2072, 16.3944], 'free'],
+        [7, ['Riesenrad Ferris wheel', 'عجلة ريزنراد'], ['Historic wheel, sunset view', 'عجلة تاريخية، منظر الغروب'], 2, [48.2166, 16.3958], '~€15'],
+        [7, ['Albertina terrace + State Opera', 'تراس ألبرتينا + الأوبرا'], ['Free view over the Opera', 'منظر مجاني على الأوبرا'], 3, [48.2045, 16.3686], 'free'],
+        [8, ['Rathausplatz Christmas market', 'سوق كريسماس الرتهاوس'], ['Biggest Christmas market, city hall lit up (until 26 Dec)', 'أكبر سوق كريسماس، والبلدية منورة (لحد ٢٦ ديسمبر)'], 3, [48.2108, 16.3576], 'free'],
+        [6, ['Hofburg + Heldenplatz', 'هوفبورغ + ميدان الأبطال'], ['Big square, on the way to the library', 'ميدان كبير، في طريق المكتبة'], 3, [48.2066, 16.3637], 'free'],
+        [6, ['Brunnenmarkt food area', 'منطقة أكل برونن ماركت'], ['Best halal food street in Vienna', 'أحسن شارع أكل حلال في فيينا'], 1, [48.2110, 16.3380], 'food'],
+        [5, ['Danube Canal walk', 'تمشية قناة الدانوب'], ['Nice lights and street art, not a must', 'أنوار وجرافيتي حلوين، مش ضروري'], 2, [48.2128, 16.3810], 'free']
+      ],
+      pra: [
+        [10, ['Charles Bridge at sunrise', 'جسر تشارلز مع الشروق'], ['Empty bridge, castle behind: the photo of the trip', 'الجسر فاضي والقلعة وراه: صورة الرحلة'], 5, [50.0865, 14.4114], 'free'],
+        [9, ['Prague Castle + St. Vitus', 'قلعة براغ + سانت فيتوس'], ['Biggest old castle complex, amazing cathedral', 'أكبر مجمع قلعة قديم، كاتدرائية مذهلة'], 5, [50.0909, 14.4005], '~€18'],
+        [9, ['Old Town Square + Old Town Hall Tower', 'ميدان المدينة القديمة + برج البلدية'], ['Christmas market from above at sunset', 'سوق الكريسماس من فوق وقت الغروب'], 4, [50.0868, 14.4203], '~€10'],
+        [9, ['Letná viewpoint', 'إطلالة ليتنا'], ['The bridges-in-a-row shot at sunset', 'صورة الكباري ورا بعض وقت الغروب'], 5, [50.0947, 14.4157], 'free'],
+        [8, ['Kutná Hora: Bone Church + St. Barbara', 'كوتنا هورا: كنيسة العظام + سانت باربرا'], ['Unique, and a medieval town with few tourists', 'حاجة فريدة، وبلد من العصور الوسطى سياحها قليلين'], 7, [49.9620, 15.2881], '~€15'],
+        [8, ['Strahov Library + viewpoint', 'مكتبة ستراهوف + الإطلالة'], ['Baroque library + rooftops view', 'مكتبة باروك + منظر الأسطح'], 5, [50.0863, 14.3893], '~€8'],
+        [8, ['Old Town Bridge Tower', 'برج جسر المدينة القديمة'], ['View down Charles Bridge to the castle', 'منظر على جسر تشارلز والقلعة'], 6, [50.0864, 14.4136], '~€8'],
+        [7, ['Vyšehrad fortress', 'قلعة فيشهراد'], ['Old walls and river views, quiet', 'أسوار قديمة ومنظر النهر، هادية'], 6, [50.0645, 14.4180], 'free'],
+        [7, ['Jewish Quarter (Josefov)', 'الحي اليهودي (يوزيفوف)'], ['Old synagogues and elegant streets', 'معابد قديمة وشوارع شيك'], 8, [50.0900, 14.4180], 'free'],
+        [7, ['Riegrovy sady at midnight', 'ريغروفي سادي نص الليل'], ['NYE view over the city', 'منظر المدينة ليلة رأس السنة'], 8, [50.0794, 14.4425], 'free'],
+        [6, ['Petřín hill + tower', 'تل بيترين + البرج'], ['Nice view, but a cold climb; tower optional', 'منظر حلو، بس طلعة برد؛ البرج اختياري'], 6, [50.0835, 14.3951], '~€8'],
+        [6, ['Kampa + Lennon Wall', 'كامبا + حيطة لينون'], ['Quick, pretty stop on the way', 'وقفة سريعة حلوة في الطريق'], 6, [50.0849, 14.4077], 'free'],
+        [6, ['Golden Lane', 'الحارة الذهبية'], ['Tiny old houses, crowded', 'بيوت قديمة صغيرة، زحمة'], 5, [50.0920, 14.4039], 'in ticket'],
+        [5, ['Dancing House', 'البيت الراقص'], ['Modern building, 5-minute photo', 'مبنى حديث، صورة ٥ دقايق'], 6, [50.0755, 14.4141], 'free'],
+        [5, ['Astronomical Clock show', 'عرض الساعة الفلكية'], ['Famous but only 45 seconds long', 'مشهور بس ٤٥ ثانية بس'], 4, [50.0870, 14.4207], 'free']
+      ]
+    };
+    var scoreByLL = {};
+    ['vie', 'pra'].forEach(function (k) { ranking[k].forEach(function (r) { scoreByLL[r[4].join(',')] = r[0]; }); });
+    scoreByLL['48.1845,16.3122'] = 10; scoreByLL['50.0875,14.4213'] = 9; scoreByLL['49.9446,15.2633'] = 8; scoreByLL['50.0862,14.4067'] = 6;
+
+    var apps = [
+      ['DB Navigator', ['Your ICE ticket (QR), live delays and platform changes, Deutschlandticket', 'تذكرة الـICE (QR)، التأخير والرصيف لحظة بلحظة، الدويتشلاند تيكت'], 1],
+      ['RegioJet', ['Tickets for 27 Dec train + 1 Jan bus, live position, change or cancel', 'تذاكر قطر ٢٧ وأتوبيس ١ يناير، مكانه لحظة بلحظة، تغيير أو إلغاء'], 1],
+      ['WienMobil (Wiener Linien)', ['Vienna 7-day digital ticket (€25.20) + live U-Bahn and tram times', 'تذكرة فيينا ٧ أيام ديجيتال (٢٥٫٢٠ €) + مواعيد المترو والترام لحظة بلحظة'], 1],
+      ['PID Lítačka', ['Prague tickets (cheaper in the app), activate before boarding', 'تذاكر براغ (أرخص في التطبيق)، فعّلها قبل ما تركب'], 1],
+      ['Google Maps', ['Routes with live trams in both cities · download offline maps of Vienna and Prague', 'الطرق والترام لحظة بلحظة في المدينتين · نزّل خرائط فيينا وبراغ أوفلاين'], 1],
+      ['Revolut', ['Pay in CZK in Prague, freeze card if lost', 'ادفع بالكرونة في براغ، وجمّد الكارت لو ضاع'], 1],
+      ['Můj vlak (České dráhy)', ['Kutná Hora train ticket and times', 'تذكرة ومواعيد قطر كوتنا هورا'], 0],
+      ['ÖBB + FlixBus', ['Backup trains and buses if you miss one', 'قطارات وأتوبيسات احتياطي لو فاتك واحد'], 0],
+      ['Hostelworld / Airbnb', ['Booking, address, chat with the hostel or host', 'الحجز، العنوان، والكلام مع الهوستيل أو المضيف'], 0],
+      ['Zabihah + a prayer app', ['Halal places and prayer times', 'أماكن حلال ومواعيد الصلاة'], 0]
+    ];
+    var cityMoves = [
+      ['🇦🇹 Vienna', ['Since 1 Jan 2026 there is no 72-hour ticket. Buy the 7-day digital ticket in WienMobil on arrival (€25.20; cheaper than 3 × 24 h at €9.70). Covers U-Bahn, tram and bus. Trains every 3–8 min, all night on Fri/Sat nights. Ticket checks are real: fine ~€105.', 'من أول ٢٠٢٦ مفيش تذكرة ٧٢ ساعة. اشتري تذكرة ٧ أيام ديجيتال من WienMobil أول ما توصل (٢٥٫٢٠ €؛ أرخص من ٣ × ٢٤ ساعة بـ٩٫٧٠). بتغطي المترو والترام والأتوبيس. القطارات كل ٣–٨ دقايق، وطول الليل ليالي الجمعة والسبت. التفتيش حقيقي: الغرامة ~١٠٥ €.']],
+      ['🇨🇿 Prague', ['Most of Prague is walkable from the hostel. Buy a 72-hour ticket in PID Lítačka on 28 Dec morning (340 CZK ≈ €14) for 28–30 Dec; other days use 30-min (36 CZK) or 90-min (46 CZK) tickets. Activate before boarding. Fine 1,500 CZK. Kutná Hora needs a separate ČD train ticket. Trams run all night on New Year\'s Eve.', 'أغلب براغ مشي من الهوستيل. اشتري تذكرة ٧٢ ساعة من PID Lítačka صباح ٢٨ ديسمبر (٣٤٠ كرونة ≈ ١٤ €) لأيام ٢٨–٣٠؛ باقي الأيام تذاكر ٣٠ دقيقة (٣٦ كرونة) أو ٩٠ دقيقة (٤٦ كرونة). فعّلها قبل ما تركب. الغرامة ١٥٠٠ كرونة. كوتنا هورا محتاجة تذكرة قطر ČD لوحدها. الترام شغال طول ليلة رأس السنة.']],
+      ['⏱️ Missing a tram', ['Not a problem: trams and metro come every few minutes. Only the 3 big trips have fixed times.', 'مش مشكلة: الترام والمترو كل كام دقيقة. بس الـ٣ رحلات الكبيرة ليهم مواعيد ثابتة.']]
+    ];
+    var planB = [
+      [['24 Dec · ICE 1211 München → Wien', '٢٤ ديسمبر · ICE 1211 ميونخ ← فيينا'], [
+        ['Take the S6 one train earlier, so you have ~45 min spare at München Hbf.', 'اركب الـS6 اللي قبله، عشان يبقى معاك ~٤٥ دقيقة زيادة في محطة ميونخ.'],
+        ['The €29.99 Sparpreis is for this train only. If DB is late or cancels (20+ min delay expected), you may take another train with the same ticket. Show the delay in DB Navigator.', 'سعر ٢٩٫٩٩ € للقطر ده بس. لو DB اتأخرت أو لغت (تأخير متوقع ٢٠ دقيقة+)، تقدر تركب قطر تاني بنفس التذكرة. وريهم التأخير في DB Navigator.'],
+        ['If you miss it yourself, the ticket is lost: buy a new one. Next direct trains: RJX hourly (~€60), ICE 1217 at 14:02 (was €29.99).', 'لو فاتك بسببك، التذكرة بتضيع: اشتري واحدة جديدة. القطارات المباشرة اللي بعده: RJX كل ساعة (~٦٠ €)، ICE 1217 الساعة ١٤:٠٢ (كان ٢٩٫٩٩ €).']]],
+      [['27 Dec · RegioJet train Wien → Praha', '٢٧ ديسمبر · قطر RegioJet فيينا ← براغ'], [
+        ['Set 2 alarms; leave the hostel by 05:55. U-Bahn runs all night Saturday → Sunday.', 'اعمل منبهين؛ اخرج من الهوستيل ٠٥:٥٥. المترو شغال طول ليلة السبت ← الحد.'],
+        ['If you will be late, change the ticket in the RegioJet app before departure (small fee or free, check the conditions).', 'لو هتتأخر، غيّر التذكرة في تطبيق RegioJet قبل القيام (رسوم بسيطة أو مجانًا، اتأكد من الشروط).'],
+        ['Next options: RegioJet bus 11:45 (€23.90), train 14:39 (€32.90), bus 15:45 (€23.90), train 17:36 (€26.90), or ÖBB / FlixBus.', 'الاختيارات اللي بعده: أتوبيس RegioJet ١١:٤٥ (٢٣٫٩٠ €)، قطر ١٤:٣٩ (٣٢٫٩٠ €)، أتوبيس ١٥:٤٥ (٢٣٫٩٠ €)، قطر ١٧:٣٦ (٢٦٫٩٠ €)، أو ÖBB / فليكس باص.']]],
+      [['30 Dec · Kutná Hora train', '٣٠ ديسمبر · قطر كوتنا هورا'], [
+        ['Trains run about every hour. If you miss one, take the next one. Check the return time in Můj vlak.', 'القطارات تقريبًا كل ساعة. لو فاتك واحد، اركب اللي بعده. شوف ميعاد الرجوع في Můj vlak.']]],
+      [['1 Jan · RegioJet bus Praha → München', '١ يناير · أتوبيس RegioJet براغ ← ميونخ'], [
+        ['Be at the stop 20 min early: buses do not wait. The exact stop is on the ticket.', 'كن في المحطة قبلها بـ٢٠ دقيقة: الأتوبيس مش بيستنى. المحطة بالظبط مكتوبة على التذكرة.'],
+        ['Next options: RegioJet 17:00 (€19.90), night bus 23:00 (€19.90), FlixBus (~€31–45). You still have 2 free days before work.', 'الاختيارات اللي بعده: RegioJet ١٧:٠٠ (١٩٫٩٠ €)، أتوبيس الليل ٢٣:٠٠ (١٩٫٩٠ €)، فليكس باص (~٣١–٤٥ €). ولسه معاك يومين قبل الشغل.']]]
+    ];
+
+    // [name, type[en,ar], rating, reviews, address, halal 1=listed 0=ask, price, days, note[en,ar]]
+    var restaurants = {
+      vie: [
+        ['Türkis Express Vienna Center', ['Döner, Turkish fast food', 'دونر، أكل تركي سريع'], '4.8', '895', 'Goldschmiedgasse 4, 1010 Wien', 1, '€', '1', ['Right next to St. Stephen\'s · open until midnight · easy dinner on 24 Dec', 'جنب كاتدرائية ستيفان على طول · فاتح لنص الليل · عشا سهل يوم ٢٤']],
+        ['Ferhat Döner', ['Vienna\'s "cult" döner', 'دونر فيينا "المشهور"'], '4.3', '13,763', 'Favoritenstraße 94, 1100 Wien', 1, '€', '1', ['Halal beef, own bread · 2 stops by U1 from Wien Hbf', 'لحمة حلال وعيش بيتي · محطتين بـU1 من محطة فيينا'], 1],
+        ['Berliner Döner', ['Döner + falafel', 'دونر + فلافل'], '4.4', '6,314', 'Zieglergasse 33A, 1070 Wien', 1, '€', '1–3', ['5 min from Hostel Myrthengasse (Low plan)', '٥ دقايق من هوستيل Myrthengasse (خطة التوفير)']],
+        ['Kent Restaurant', ['Turkish, sit-down, big menu', 'تركي، قعدة، منيو كبير'], '4.1', '2,289', 'Brunnengasse, 1160 Wien (Brunnenmarkt)', 1, '€€', '1–3', ['Brunnenmarkt area · long-running halal Turkish place', 'منطقة برونن ماركت · مطعم تركي حلال قديم'], 1],
+        ['Ashraf – König der Bohnen', ['Syrian falafel and foul stall', 'كشك فلافل وفول سوري'], '4.7', '452', 'Brunnenmarkt Stand 64, 1160 Wien', 1, '€', '1–3', ['Market stall, closes ~19:00 · likely closed on 25–26 Dec', 'كشك في السوق، بيقفل ~١٩:٠٠ · غالبًا مقفول ٢٥–٢٦ ديسمبر']],
+        ['Malak Al-Aqsa', ['Palestinian', 'فلسطيني'], '4.2', '199', 'Floridsdorfer Hauptstraße 21, 1210 Wien', 1, '€', '2', ['Certified halal, no alcohol · ~10 min from the Islamic Centre: lunch after Friday prayer', 'حلال معتمد، من غير كحول · ~١٠ دقايق من المركز الإسلامي: غدا بعد صلاة الجمعة']],
+        ['Al Zaytouna', ['Lebanese, sit-down, mezze and grills', 'لبناني، قعدة، مزة ومشويات'], '4.6', '7,023', 'Stubenring 18, 1010 Wien', 0, '€€', '2', ['Says it serves halal meat · end of the Danube Canal walk · book a table', 'بيقول إن اللحمة حلال · آخر تمشية قناة الدانوب · احجز ترابيزة']],
+        ['Ali Grillhouse', ['Turkish grill', 'مشويات تركي'], '4.5', '513', 'Operngasse 14, 1010 Wien', 0, '€€', '3', ['Next to the Opera and Karlsplatz', 'جنب الأوبرا وكارلسبلاتس']],
+        ['Asala Halal Food', ['Egyptian / Arab: shawarma, falafel', 'مصري / عربي: شاورما، فلافل'], '4.5', '642', 'Alser Straße 21, 1080 Wien', 1, '€', '3', ['Everything halal (Falstaff guide 2026) · 15 min walk from the Hofburg', 'كله حلال (دليل Falstaff ٢٠٢٦) · ١٥ دقيقة مشي من هوفبورغ']],
+        ['LEVANTE Walfisch', ['Levantine: halal chicken / beef schnitzel', 'شامي: شنيتزل فراخ / لحمة حلال'], '4.6', '809', 'Walfischgasse 8, 1010 Wien', 1, '€€', '3', ['Recommended as halal by Tactic Travel · 3 min from the Opera', 'Tactic Travel بيرشحه حلال · ٣ دقايق من الأوبرا']],
+        ['Schesch Besch', ['Middle Eastern + Caucasian, fully halal', 'شرقي + قوقازي، حلال بالكامل'], '4.4', '1,310', 'Schwarzenbergstraße 4, 1010 Wien', 1, '€€', '3', ['Recommended as fully halal by Tactic Travel · near the Opera · shisha lounge', 'Tactic Travel بيرشحه حلال بالكامل · جنب الأوبرا · فيه شيشة']],
+        ['Nirvana', ['Indian, halal', 'هندي، حلال'], '4.3', '784', 'Rotenturmstraße 16-18, 1010 Wien', 1, '€€', '1', ['Recommended as halal by Tactic Travel · 3 min from St. Stephen\'s', 'Tactic Travel بيرشحه حلال · ٣ دقايق من ستيفان']],
+        ['Falafilo', ['Syrian: shawarma, falafel', 'سوري: شاورما، فلافل'], '4.3', '1,401', 'Quellenstraße 143, 1100 Wien', 1, '€', '1–3', ['Owner says halal · open until midnight · Favoriten (U1 Reumannplatz)', 'صاحبه بيقول حلال · فاتح لنص الليل · فافوريتن (U1 Reumannplatz)']]
+      ],
+      pra: [
+        ['Jaffa', ['Syrian / Middle Eastern, sit-down', 'سوري / شرقي، قعدة'], '4.8', '12,921', 'Panská 4, 110 00 Praha', 1, '€€', '4', ['Top-rated · 3 min from Wenceslas Square · lunch on arrival day', 'أعلى تقييم · ٣ دقايق من ميدان فاتسلاف · غدا يوم الوصول']],
+        ['Habibi Prague Arabic Restaurant', ['Arabic / Lebanese grills', 'عربي / مشويات لبناني'], '4.7', '8,508', 'Na Příkopě 23, 110 00 Praha', 1, '€€', '4', ['Between Wenceslas Square and the Powder Tower', 'بين ميدان فاتسلاف وبرج البارود']],
+        ['The Syrian Chef', ['Syrian home cooking', 'أكل سوري بيتي'], '4.8', '1,012', 'Myslíkova 1698/18, 110 00 Praha', 1, '€', '5', ['2 min from The Clock Inn (Best deal) · dinner after Letná', 'دقيقتين من The Clock Inn (أحسن صفقة) · عشا بعد ليتنا']],
+        ['Damascus Restaurant', ['Syrian', 'سوري'], '4.3', '1,313', 'Masarykovo nábřeží 234/26, Praha', 0, '€€', '6', ['On the river, 3 min from the Dancing House · lunch on day 6', 'على النهر، ٣ دقايق من البيت الراقص · غدا اليوم ٦']],
+        ['Istanbul Kebab', ['Turkish döner and grill', 'دونر ومشويات تركي'], '4.5', '3,158', 'Krakovská 593/19, 110 00 Praha', 1, '€', '4–9', ['"100% halal" per local guide · just off Wenceslas Square · good cheap dinner', '"١٠٠٪ حلال" حسب دليل محلي · جنب ميدان فاتسلاف · عشا رخيص كويس']],
+        ['Damascus House', ['Syrian, upscale', 'سوري، فاخر'], '4.8', '3,336', 'Hybernská 1011/28, 110 00 Praha', 1, '€€€', '8', ['Nice place for the New Year\'s Eve dinner · book ahead', 'مكان حلو لعشا رأس السنة · احجز قبلها']],
+        ['MATOKA Shawarma Bar', ['Shawarma', 'شاورما'], '4.7', '5,601', 'Nekázanka 884/10, 110 00 Praha', 0, '€', '8', ['Open until 02:00 · late snack on New Year\'s Eve', 'فاتح لـ٢:٠٠ · سناك متأخر ليلة رأس السنة']],
+        ['OSH (Uzbek Cuisine)', ['Uzbek plov, grills, breakfast', 'بلوف أوزبكي، مشويات، فطار'], '4.8', '3,184', 'Havelská 508/9, 110 00 Praha', 1, '€€', '4–8', ['Listed as halal restaurant · Old Town, 3 min from Old Town Square · open until 02:00', 'مسجل كمطعم حلال · المدينة القديمة، ٣ دقايق من الميدان · فاتح لـ٢:٠٠']],
+        ['Anatolia Grill', ['Turkish grill', 'مشويات تركي'], '4.8', '3,151', 'Na Poříčí 38, 110 00 Praha', 1, '€€', '9', ['Recommended as halal by Tactic Travel · 5 min from Florenc bus station', 'Tactic Travel بيرشحه حلال · ٥ دقايق من محطة أتوبيس Florenc']],
+        ['Chef Kemal Opletalova', ['Turkish', 'تركي'], '4.7', '265', 'Opletalova 928/20, 110 00 Praha', 0, '€', '9', ['Near the main station · food for the bus home', 'جنب المحطة الرئيسية · أكل للأتوبيس']]
+      ]
+    };
+
+    var legs = [
+      { d: '2026-12-24', r: ['Tutzing → München Hbf', 'توتسينغ ← ميونخ'], m: ['S-Bahn S6 · ~07:05', 'S-Bahn S6 · ~٠٧:٠٥'], t: '45 min', p: ['€0', '٠ €'], real: true, x: ['Deutschlandticket', 'دويتشلاند تيكت'] },
+      { d: '2026-12-24', r: ['München Hbf → Wien Hbf', 'ميونخ ← فيينا'], m: ['DB ICE 1211 · direct · 08:03 → 12:48', 'DB ICE 1211 · مباشر · ٠٨:٠٣ ← ١٢:٤٨'], t: '4h45', p: ['€29.99', '٢٩٫٩٩ €'], url: 'https://www.bahn.de', book: true, real: true },
+      { d: '2026-12-27', r: ['Wien Hbf → Praha hl.n.', 'فيينا ← براغ'], m: ['RegioJet train ☕ · direct · 06:39 → 10:52', 'قطر RegioJet ☕ · مباشر · ٠٦:٣٩ ← ١٠:٥٢'], t: '4h13', p: ['€20.90', '٢٠٫٩٠ €'], url: 'https://regiojet.com', book: true, real: true },
+      { d: '2026-12-30', r: ['Praha ⇄ Kutná Hora (day trip)', 'براغ ⇄ كوتنا هورا (رحلة يوم)'], m: ['Regional train, return · buy at the station', 'قطر إقليمي، رايح جاي · من المحطة'], t: '~1 h', p: ['~€10', '~١٠ €'], url: 'https://www.cd.cz/en/' },
+      { d: '2027-01-01', r: ['Praha → München ZOB', 'براغ ← ميونخ'], m: ['RegioJet bus ☕ · direct · 13:30 → 18:15', 'أتوبيس RegioJet ☕ · مباشر · ١٣:٣٠ ← ١٨:١٥'], t: '4h45', p: ['€19.90', '١٩٫٩٠ €'], url: 'https://regiojet.com', book: true, real: true },
+      { d: '2027-01-01', r: ['München (Hackerbrücke) → Tutzing', 'ميونخ (هاكربروكه) ← توتسينغ'], m: ['S-Bahn S6 · ZOB is next to Hackerbrücke', 'S-Bahn S6 · الـZOB جنب هاكربروكه'], t: '45 min', p: ['€0', '٠ €'], real: true, x: ['Deutschlandticket', 'دويتشلاند تيكت'] }
+    ];
+
+    var lengths = [
+      { ti: ['10 nights · 24 Dec – 3 Jan', '١٠ ليالي · ٢٤ ديسمبر – ٣ يناير'], p: '€896–1,002', d: ['Vienna 5 + Prague 5, plus Bratislava day trip. Real prices.', 'فيينا ٥ + براغ ٥، ومعاهم رحلة براتيسلافا. أسعار حقيقية.'] },
+      { ti: ['8 nights · 24 Dec – 1 Jan ✓', '٨ ليالي · ٢٤ ديسمبر – ١ يناير ✓'], p: '≈ €815–1,445', d: ['Vienna 3 + Prague 5 with NYE and Kutná Hora. All main sights. Home 1 Jan, 2 rest days. Real prices.', 'فيينا ٣ + براغ ٥ مع رأس السنة وكوتنا هورا. كل المزارات الأساسية. الرجوع ١ يناير، يومين راحة. أسعار حقيقية.'], chosen: true },
+      { ti: ['6 nights · 26 Dec – 1 Jan', '٦ ليالي · ٢٦ ديسمبر – ١ يناير'], p: '≈ €575–650', d: ['Vienna 3 + Prague 3. Misses Christmas markets (most close on 26 Dec) and day trips. Estimate only.', 'فيينا ٣ + براغ ٣. هتفوتك أسواق الكريسماس (أغلبها بيقفل ٢٦) ورحلات اليوم. تقديري بس.'] }
+    ];
+
+    function budgetFor(k) {
+      var x = tiers[k];
+      return [
+        [['Munich → Vienna (ICE) ✓', 'ميونخ ← فيينا (ICE) ✓'], 29.99],
+        [['Vienna → Prague (RegioJet train) ✓', 'فيينا ← براغ (قطر RegioJet) ✓'], 20.90],
+        [['Prague → Munich (RegioJet bus) ✓', 'براغ ← ميونخ (أتوبيس RegioJet) ✓'], 19.90],
+        [['S6 Tutzing ⇄ Munich (Deutschlandticket) ✓', 'S6 توتسينغ ⇄ ميونخ (دويتشلاند تيكت) ✓'], 0],
+        [['Vienna · 3 nights · ' + x.vie.short[0] + ' ✓', 'فيينا · ٣ ليالي · ' + x.vie.short[1] + ' ✓'], x.vie.total],
+        [['Prague · 5 nights · ' + x.pra.short[0] + ' ✓', 'براغ · ٥ ليالي · ' + x.pra.short[1] + ' ✓'], x.pra.total],
+        [['Kutná Hora train (est.)', 'قطر كوتنا هورا (تقديري)'], 10],
+        [['City transport tickets (est.)', 'تذاكر مواصلات المدينة (تقديري)'], x.city],
+        [[k === 'low' ? 'Sights and entry tickets, no shows (est.)' : 'Sights + shows (Schönbrunn inside, Opera, black light theatre) (est.)', k === 'low' ? 'المزارات والتذاكر، من غير عروض (تقديري)' : 'المزارات + العروض (جوه شونبرون، الأوبرا، مسرح الضوء الأسود) (تقديري)'], x.sights],
+        [['Buffer: lockers, towels, HI fee, coffee, surprises', 'احتياطي: دواليب، فوط، رسوم HI، قهوة، مفاجآت'], 50],
+        [['Food · 9 days × ~€' + x.food, 'الأكل · ٩ أيام × ~' + x.food + ' €'], 9 * x.food]
+      ];
+    }
+    function totalFor(k) { return budgetFor(k).reduce(function (a, r) { return a + r[1]; }, 0); }
+
+    var sights = [
+      [['Vienna 7-day digital ticket (WienMobil)', 'تذكرة فيينا ٧ أيام ديجيتال (WienMobil)'], 'vie', '€25.20'],
+      [['Schönbrunn palace tour (gardens free)', 'جولة قصر شونبرون (الحدائق مجانًا)'], 'vie', '~€30 · optional'],
+      [['Upper Belvedere', 'البلفيدير العلوي'], 'vie', '~€17'],
+      [['State Hall, National Library', 'القاعة الكبرى، المكتبة الوطنية'], 'vie', '~€10'],
+      [['Riesenrad Ferris wheel', 'عجلة ريزنراد'], 'vie', '~€15'],
+            [['Opera standing place', 'تذكرة وقوف في الأوبرا'], 'vie', '~€15 · optional'],
+      [['Prague 72-hour ticket in app (340 CZK) + singles', 'تذكرة براغ ٧٢ ساعة في التطبيق (٣٤٠ كرونة) + تذاكر فردي'], 'pra', '~€18'],
+      [['Prague Castle circuit', 'تذكرة قلعة براغ'], 'pra', '~€18'],
+      [['Strahov Library', 'مكتبة ستراهوف'], 'pra', '~€8'],
+      [['Old Town Hall Tower', 'برج دار البلدية'], 'pra', '~€10'],
+      [['Petřín Tower', 'برج بيترين'], 'pra', '~€8'],
+      [['Old Town Bridge Tower', 'برج جسر المدينة القديمة'], 'pra', '~€8'],
+      [['Sedlec Ossuary + St. Barbara (Kutná Hora)', 'كنيسة العظام + سانت باربرا (كوتنا هورا)'], 'pra', '~€15'],
+      [['Black light theatre', 'مسرح الضوء الأسود'], 'pra', '~€30 · optional']
+    ];
+
+    var steps = [
+      ['Book DB ICE 1211, 24 Dec 08:03 München → Wien (€29.99) on bahn.de', 'احجز ICE 1211 يوم ٢٤ ديسمبر ٠٨:٠٣ ميونخ ← فيينا (٢٩٫٩٩ €) على bahn.de', 'https://www.bahn.de'],
+      ['Book RegioJet train, 27 Dec 06:39 Wien → Praha (€20.90)', 'احجز قطر RegioJet يوم ٢٧ ديسمبر ٠٦:٣٩ فيينا ← براغ (٢٠٫٩٠ €)', 'https://regiojet.com'],
+      ['Book RegioJet bus, 1 Jan 13:30 Praha → München (€19.90) · note the exact stops', 'احجز أتوبيس RegioJet يوم ١ يناير ١٣:٣٠ براغ ← ميونخ (١٩٫٩٠ €) · اكتب المحطات بالظبط', 'https://regiojet.com'],
+      ['Book Vienna bed 24–27 Dec (free cancellation)', 'احجز سرير فيينا ٢٤–٢٧ ديسمبر (إلغاء مجاني)', cities.vie.hw],
+      ['Book Prague bed 27 Dec – 1 Jan (free cancellation)', 'احجز سرير براغ ٢٧ ديسمبر – ١ يناير (إلغاء مجاني)', cities.pra.hw],
+      ['Send me the confirmation numbers so I add them to this page', 'ابعتلي أرقام الحجز عشان أضيفها للصفحة', null],
+      ['Check passport + residence permit are valid; get travel health insurance', 'اتأكد إن الباسبور والإقامة سارية؛ واعمل تأمين صحي للسفر', null],
+      ['Install the apps from the "Apps & transport" section and log in at home', 'نزّل التطبيقات من قسم "التطبيقات والمواصلات" وسجل دخول في البيت', '#apps'],
+      ['Money: exchange ~€150 to CZK in Revolut on a weekday before 27 Dec; keep the Deutsche Bank card as backup (see Money tips)', 'الفلوس: حوّل ~١٥٠ € لكرونة في Revolut في يوم عادي قبل ٢٧ ديسمبر؛ وخلي كارت دويتشه بنك احتياطي (شوف نصايح الفلوس)', null],
+      ['Pack: warm layers, padlock for the hostel locker, power bank, tripod, spare batteries', 'جهز: لبس تقيل طبقات، قفل لدولاب الهوستيل، باور بانك، ترايبود، بطاريات احتياطي', null]
+    ];
+
+    var research = [
+      { h: ['🚆 24 Dec · München → Wien (bahn.de, Westbahn)', '🚆 ٢٤ ديسمبر · ميونخ ← فيينا (bahn.de، Westbahn)'], cols: ['time', 'train', 'price'], rows: [
+        ['06:21 → 10:32', 'RJX 263 direct', '€59.99'], ['07:22 → 11:32', 'RJX 61 direct', '€59.99'], ['08:03 → 12:48', 'ICE 1211 direct', '€29.99', 1],
+        ['08:16 → 12:32', 'RJ 113 + RJX', '€67.99'], ['14:02 → 18:47', 'ICE 1217 direct', '€29.99'], ['15:28 → 19:32', 'RJX 69 direct', '€59.99'],
+        ['Salzburg → Wien Westbf', 'Westbahn 05:18–06:52 (needs D-Ticket to Salzburg first, ~4 am start)', '€18.99'], ['Salzburg → Wien Westbf', 'Westbahn 07:22 / 07:52', '€28.99']
+      ], note: ['The Deutschlandticket trick via Salzburg is not worth it: the cheap Westbahn trains leave too early.', 'حيلة الدويتشلاند تيكت عن طريق سالزبورغ مش مستاهلة: قطارات Westbahn الرخيصة بدري جدًا.'] },
+      { h: ['🚆 27 Dec · Wien → Praha (RegioJet)', '🚆 ٢٧ ديسمبر · فيينا ← براغ (RegioJet)'], cols: ['time', 'type', 'price'], rows: [
+        ['06:39 → 10:52', 'RegioJet train direct', '€20.90', 1], ['07:45 → 12:30', 'RegioJet bus (1 seat left)', '€28.00'], ['11:45 → 16:30', 'RegioJet bus', '€23.90'],
+        ['14:39 → 18:52', 'RegioJet train', '€32.90'], ['15:45 → 20:30', 'RegioJet bus', '€23.90'], ['17:36 → 21:52', 'RegioJet train', '€26.90'], ['19:15 → 23:40', 'RegioJet bus', '€23.90']
+      ], note: ['FlixBus on 29 Dec was from €23.38–28.38 (not re-checked for 27 Dec). ÖBB trains could not be priced on bahn.de.', 'فليكس باص يوم ٢٩ كان من ٢٣٫٣٨–٢٨٫٣٨ € (متشافش ليوم ٢٧). قطارات ÖBB مقدرناش نشوف سعرها على bahn.de.'] },
+      { h: ['🚌 1 Jan · Praha → München (RegioJet, FlixBus, DB)', '🚌 ١ يناير · براغ ← ميونخ (RegioJet، فليكس باص، DB)'], cols: ['time', 'type', 'price'], rows: [
+        ['07:00 → 11:45', 'RegioJet bus direct', '€15.90'], ['09:30 → 14:15', 'RegioJet bus direct', '€23.90'], ['13:30 → 18:15', 'RegioJet bus direct', '€19.90', 1],
+        ['17:00 → 21:45', 'RegioJet bus direct', '€19.90'], ['23:00 → 04:45', 'RegioJet night bus', '€19.90'],
+        ['(3 Jan check)', 'FlixBus direct ~5 h', '€30.88–45.38'], ['(3 Jan check)', 'Train via Regensburg 6–6.5 h', '€71.99–105.10']
+      ], note: ['07:00 is €4 cheaper, but after New Year\'s Eve the 13:30 bus is more realistic.', 'أتوبيس ٠٧:٠٠ أرخص بـ٤ €، بس بعد سهرة رأس السنة أتوبيس ١٣:٣٠ واقعي أكتر.'] },
+      { h: ['🛏️ Vienna dorm beds · 24–27 Dec (Hostelworld, per night)', '🛏️ أسرّة فيينا · ٢٤–٢٧ ديسمبر (Hostelworld، لليلة)'], cols: ['hostel', 'rating · distance', 'price'], rows: [
+        ['Hostel Wien – Myrthengasse (HI)', '8.1 · 1.5 km', '€31', 1], ['a&o Wien Hauptbahnhof', '6.5 · 2.1 km', '€41'], ['A&T Hotel and Hostel', '6.6 · 3.4 km', '€50'],
+        ['a&o Wien Stadthalle', '7.5 · 2.3 km', '€51'], ['JO&JOE Vienna', '8.9 · 2.2 km', '€54'], ['Wombat\'s Naschmarkt', '9.1 · 0.6 km', '€57'],
+        ['St Christopher\'s Vienna', '8.8 · 2.3 km', '€59'], ['Stadtaffe', '8.5 · 2.4 km', '€65'], ['Ruthensteiner', '9.5 · 2.4 km', '€67'], ['Vienna Westend City Hostel', '7.9 · 1.9 km', '€71']
+      ], link: 'vie' },
+      { h: ['🛏️ Prague dorm beds · 27 Dec – 1 Jan (Hostelworld, per night)', '🛏️ أسرّة براغ · ٢٧ ديسمبر – ١ يناير (Hostelworld، لليلة)'], cols: ['hostel', 'rating · distance', 'price'], rows: [
+        ['Hostel Orange', '8.5 · 0.5 km', '€52', 1], ['Hostel Mandarinka', '8.7 · 1 km', '€55'], ['Onefam Arbes', '9.6 · 1.6 km', '€57'], ['The Clock Inn', '9.0 · 0.9 km', '€58'],
+        ['Prague Retreat Vinohrady', '8.8 · 2.1 km', '€60'], ['Sir Toby\'s', '9.0 · 2.7 km', '€63'], ['Little Quarter', '8.9 · 1.5 km', '€65'], ['Czech Inn', '8.7 · 2.5 km', '€66'],
+        ['Best Spot', '7.2 · 0.1 km', '€66'], ['Hostel DownTown', '9.0 · 0.5 km', '€76'], ['Sophie\'s', '9.1 · 1.4 km', '€78']
+      ], link: 'pra' },
+      { h: ['🏠 Airbnb private rooms (checked for the 10-night dates)', '🏠 أوض خاصة على Airbnb (اتشافت لتواريخ الـ١٠ ليالي)'], cols: ['city', 'what', 'total'], rows: [
+        ['Vienna 24–29 Dec', 'Cheapest private rooms, rated 4.8–4.97', '€300–335 / 5 nights'],
+        ['Prague 29 Dec – 3 Jan', 'Prague 4 / 6, ~20 min to centre', '€273–282 / 5 nights'],
+        ['Prague centre', 'Over New Year\'s Eve', '€1,000+ / 5 nights']
+      ], note: ['You chose shared dorm beds, so these are only for comparison.', 'إنت اخترت سرير مشترك، فدول للمقارنة بس.'] }
+    ];
+
+    var tips = [
+      { h: ['❄️ A realistic winter day', '❄️ يوم واقعي في الشتا'], li: [
+        ['Daylight is only ~07:50–16:05. Wow photos: 07:30–09:30 and 15:30–16:45. Indoor sights and food at midday.', 'النور بس ~٧:٥٠–١٦:٠٥. صور الواو: ٧:٣٠–٩:٣٠ و١٥:٣٠–١٦:٤٥. المزارات الداخلية والأكل في نص اليوم.'],
+        ['Expect −3 to +4 °C, wind and wet cobblestones: waterproof shoes with grip, hat, gloves that work on touchscreens.', 'اتوقع من −٣ لـ+٤ درجة، هوا وأرض حجر مبلولة: جزمة ضد المية بتمسك، طاقية، جوانتي بيشتغل مع التاتش.'],
+        ['Warm up every 1.5–2 h (café, church, museum). Plan ~8–12 km walking a day, not more.', 'ادفى كل ساعة ونص لساعتين (كافيه، كنيسة، متحف). خطط لـ~٨–١٢ كم مشي في اليوم، مش أكتر.'],
+        ['Evenings are long and dark: dinner ~17:30, early night, early start. 24 Dec afternoon, 25–26 Dec and 1 Jan: shops closed, fewer restaurants.', 'الليل طويل وضلمة: العشا ~١٧:٣٠، نوم بدري، صحيان بدري. بعد ضهر ٢٤ و٢٥–٢٦ ديسمبر و١ يناير: المحلات مقفولة والمطاعم أقل.']
+      ]},
+      { h: ['🍽️ Halal food', '🍽️ أكل حلال'], li: [
+        ['Vienna: very easy. Brunnenmarkt (bus 48A from near the hostel), Reumannplatz (U1), and Naschmarkt. Look for the "Helal" sign.', 'فيينا: سهل جدًا. برونن ماركت (أتوبيس 48A من جنب الهوستيل)، رويمانبلاتس (U1)، وناشماركت. دور على يافطة "Helal".'],
+        ['Prague: Jaffa, Habibi, The Syrian Chef, Istanbul Kebab and Damascus House are all near the hostels: see the "Halal restaurants" section.', 'براغ: Jaffa و Habibi و The Syrian Chef و Istanbul Kebab و Damascus House كلهم جنب الهوستيلات: شوف قسم "مطاعم حلال".'],
+        ['Apps: Zabihah, HalalTrip, or search "halal" in Google Maps.', 'تطبيقات: Zabihah أو HalalTrip، أو دور على "halal" في خرائط جوجل.'],
+        ['Cheap tip: supermarket breakfast (Billa, Spar, Lidl, Albert) saves ~€8/day.', 'نصيحة توفير: فطار من السوبرماركت (Billa، Spar، Lidl، Albert) بيوفر ~٨ € يوميًا.']
+      ]},
+      { h: ['🕌 Prayer + careful with', '🕌 الصلاة + خلي بالك من'], li: [
+        ['Vienna Islamic Centre (U6 Neue Donau): Friday prayer on 25 Dec is in the plan (Day 2).', 'المركز الإسلامي في فيينا (U6 Neue Donau): صلاة الجمعة يوم ٢٥ ديسمبر في الخطة (اليوم ٢).'],
+        ['Prague: prayer rooms of the Islamic Foundation. Check the address in a prayer app.', 'براغ: مصليات المؤسسة الإسلامية. اتأكد من العنوان في تطبيق صلاة.'],
+        ['Glühwein / Punsch / svařák contain alcohol. In Vienna ask for "Kinderpunsch".', 'Glühwein و Punsch و svařák فيهم كحول. في فيينا اطلب "Kinderpunsch".'],
+        ['Gummy sweets often contain pork gelatine. Safe: Apfelstrudel, Kaiserschmarrn, hot chocolate, trdelník.', 'الحلويات الجيلي غالبًا فيها جيلاتين خنزير. آمن: شترودل، كايزرشمارن، شوكولاتة سخنة، تردلنيك.']
+      ]},
+      { h: ['💳 Money: cards only, no cash', '💳 الفلوس: كروت بس، من غير كاش'], li: [
+        ['Vienna uses euro: Revolut or Deutsche Bank card, no fees. Contactless works almost everywhere.', 'فيينا باليورو: Revolut أو كارت دويتشه بنك، من غير رسوم. الدفع باللمس شغال في كل حتة تقريبًا.'],
+        ['Prague uses Czech koruna (CZK). Use Revolut there: exchange ~€150 to CZK in the app on a weekday before you go (Revolut adds a markup on weekends; 27 Dec is a Sunday). Check your plan\'s free exchange limit in the app.', 'براغ عملتها الكرونة التشيكي (CZK). استخدم Revolut هناك: حوّل ~١٥٠ € لكرونة في التطبيق في يوم عادي قبل السفر (Revolut بياخد زيادة في الويك إند؛ ٢٧ ديسمبر يوم حد). شوف حد التحويل المجاني في التطبيق.'],
+        ['If a card machine or ATM asks "pay in EUR or CZK?", always choose CZK. EUR costs 5–10% more.', 'لو الماكينة سألتك "تدفع باليورو ولا بالكرونة؟" اختار الكرونة دايمًا. اليورو بيكلف ٥–١٠٪ زيادة.'],
+        ['You almost never need cash: Prague trams via the PID Lítačka app, shops and kebab places take cards. For toilets or small stalls, take ~500 CZK from a bank ATM (Česká spořitelna, ČSOB, KB). Avoid Euronet ATMs and exchange booths.', 'غالبًا مش هتحتاج كاش: ترام براغ من تطبيق PID Lítačka، والمحلات والكباب بياخدوا كارت. للحمامات أو الأكشاك الصغيرة اسحب ~٥٠٠ كرونة من ATM بنك (Česká spořitelna، ČSOB، KB). ابعد عن ماكينات Euronet ومحلات الصرافة.'],
+        ['Keep the Deutsche Bank card as a backup, stored apart from Revolut. Add Revolut to Apple/Google Pay; you can freeze it in the app if lost.', 'خلي كارت دويتشه بنك احتياطي، في مكان بعيد عن Revolut. ضيف Revolut على Apple/Google Pay؛ وتقدر تجمده من التطبيق لو ضاع.']
+      ]},
+      { h: ['📱 Extra tips from Tactic Travel (TikTok)', '📱 نصايح زيادة من Tactic Travel (تيك توك)'], li: [
+        ['Prague cafés to warm up: Café Slavia (historic, opposite the National Theatre, castle view), (A)void café in a river vault (Náplavka 11), La Bohème Café, EMA Espresso Bar, Doubleshot, The Miners Coffee (by Charles Bridge).', 'كافيهات براغ للتدفية: Café Slavia (تاريخي، قدام المسرح الوطني، منظر القلعة)، كافيه (A)void جوه قبو على النهر (Náplavka 11)، La Bohème Café، EMA Espresso Bar، Doubleshot، The Miners Coffee (جنب جسر تشارلز).'],
+        ['Restaurants right on Old Town Square are expensive: walk 2 streets away for better prices.', 'المطاعم اللي على ميدان المدينة القديمة غالية: امشي شارعين بعيد عشان أسعار أحسن.'],
+        ['Horse carriage (Prague or Vienna Fiaker): agree the price before you get in.', 'عربية الحصان (براغ أو فياكر فيينا): اتفق على السعر قبل ما تركب.'],
+        ['Christmas markets: Prague Old Town + Wenceslas Square until 6 Jan; Vienna Rathausplatz and Stephansplatz until 26 Dec, Belvedere until 31 Dec, Schönbrunn until 6 Jan.', 'أسواق الكريسماس: براغ المدينة القديمة + فاتسلاف لحد ٦ يناير؛ فيينا الرتهاوس وستيفان لحد ٢٦ ديسمبر، البلفيدير لحد ٣١ ديسمبر، شونبرون لحد ٦ يناير.'],
+        ['Their hotel picks (The Julius, Pytloun, BoHo, Hotel Paris) are 4–5★ and far above our budget over New Year.', 'الفنادق اللي رشحوها (The Julius، Pytloun، BoHo، Hotel Paris) ٤–٥ نجوم وأغلى بكتير من ميزانيتنا وقت رأس السنة.']
+      ]},
+      { h: ['📸 Photography + hostel life', '📸 التصوير + حياة الهوستيل'], li: [
+        ['Sunrise ~07:50–08:00, blue hour ~16:00–16:45. Rest in the middle of the day.', 'الشروق ~٧:٥٠–٨:٠٠، الساعة الزرقا ~١٦:٠٠–١٦:٤٥. ارتاح في نص اليوم.'],
+        ['Small tripod for blue hour and fireworks. Usually not allowed inside museums and churches.', 'ترايبود صغير للساعة الزرقا والألعاب النارية. غالبًا ممنوع جوه المتاحف والكنايس.'],
+        ['Cold drains batteries: carry spares inside your jacket. Drones are banned in both centres.', 'البرد بيخلص البطارية: خلي الاحتياطي جوه الجاكيت. الدرون ممنوع في وسط المدينتين.'],
+        ['Dorms: bring a padlock, earplugs and a sleep mask; lock the camera in the locker.', 'الأوض المشتركة: خد قفل، سدادات ودن، وقناع نوم؛ اقفل على الكاميرا في الدولاب.']
+      ]}
+    ];
+
+    /* ================= HELPERS ================= */
+    var lang = 'en';
+    try { lang = localStorage.getItem('trip-lang') || 'en'; } catch (e) {}
+    function t(k) { return T[lang][k]; }
+    function L(a) { return a ? (lang === 'ar' ? a[1] : a[0]) : ''; }
+    function dt(s) { return new Date(s + 'T12:00:00Z'); }
+    function fmt(s, opt) { return dt(s).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', Object.assign({ timeZone: 'UTC' }, opt)); }
+    function longDate(s) { return fmt(s, { weekday: 'short', day: 'numeric', month: 'short' }); }
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function eur(n) { return '€' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+    var kindIcon = { photo: '📷', see: '🏛️', food: '🍽️', travel: '🚆', hotel: '🛏️', pray: '🕌' };
+    var L_ = window.L;
+    var TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    var ATTR = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+    function makeMap(id) {
+      var m = L_.map(id, { scrollWheelZoom: false });
+      L_.tileLayer(TILE, { attribution: ATTR, maxZoom: 19 }).addTo(m);
+      return m;
+    }
+    function stopOf(s) {
+      if (!s.h) return s;
+      var st = tiers[tierKey][s.h];
+      return Object.assign({}, s, { ll: st.ll, n: [st.short[0] + ' · leave bags', st.short[1] + ' · سيب الشنط'] });
+    }
+    function gmapsLink(day) {
+      var pts = day.s.map(stopOf).filter(function (s) { return s.ll; }).map(function (s) { return s.ll.join(','); });
+      if (pts.length < 2) return null;
+      if (day.trip) return 'https://www.google.com/maps/dir/?api=1&origin=' + pts[0] + '&destination=' + pts[pts.length - 1] + '&travelmode=transit';
+      var u = 'https://www.google.com/maps/dir/?api=1&origin=' + pts[0] + '&destination=' + pts[pts.length - 1] + '&travelmode=walking';
+      if (pts.length > 2) u += '&waypoints=' + encodeURIComponent(pts.slice(1, -1).join('|'));
+      return u;
+    }
+    var transportTotal = 29.99 + 20.90 + 19.90;
+
+    /* ================= RENDER ================= */
+    function renderStatic() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-t]').forEach(function (e) { e.innerHTML = t(e.getAttribute('data-t')); });
+      document.getElementById('language').textContent = lang === 'ar' ? 'English' : 'العربية';
+      document.querySelector('[data-t=chip4]').textContent = L(TR().name) + ' · ' + (lang === 'ar' ? 'الإجمالي ≈ ' : 'Total ≈ ') + eur(Math.round(totalFor(tierKey) / 5) * 5);
+    }
+
+    function renderKpis() {
+      var k = [[eur(totalFor(tierKey)), t('kTotal') + ' · ' + L(TR().name)], [eur(transportTotal), t('kTransport')], [eur(TR().vie.total + TR().pra.total), t('kSleep')], ['~14 h', t('kTravel')]];
+      document.getElementById('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    }
+
+    function renderStrip() {
+      var host = document.getElementById('strip'); host.replaceChildren();
+      days.forEach(function (d, i) {
+        var c = cities[d.city];
+        var b = el('button', 'cday ' + c.cls + (d.move ? ' move' : '') + (d.hol ? ' hol' : ''));
+        b.type = 'button';
+        var icon = d.move ? '🚆' : d.trip ? '🗺️' : d.d === '2026-12-31' ? '🎆' : '📍';
+        b.innerHTML = '<span class="wd">' + fmt(d.d, { weekday: 'short' }) + '</span><span class="dn">' + fmt(d.d, { day: 'numeric' }) + '</span><span class="ic">' + icon + '</span><span class="lb">' + esc(L(c.name)) + '</span>';
+        b.title = L(d.ti);
+        b.addEventListener('click', function () { selectDay(d.city, i); document.getElementById(d.city).scrollIntoView({ behavior: 'smooth' }); });
+        host.append(b);
+      });
+      document.getElementById('legend').innerHTML =
+        '<span><i class="sw" style="background:var(--vie)"></i>' + t('lgVie') + '</span>' +
+        '<span><i class="sw" style="background:var(--pra)"></i>' + t('lgPra') + '</span>' +
+        '<span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 3px var(--travel)"></i>' + t('lgMove') + '</span>' +
+        '<span><span style="text-decoration:underline wavy #cf9c26;font-weight:700;margin-inline-end:6px">25</span>' + t('lgHol') + '</span>';
+    }
+
+    function renderLegs() {
+      var host = document.getElementById('legs'); host.replaceChildren();
+      legs.forEach(function (g) {
+        var row = el('div', 'leg');
+        row.innerHTML = '<span class="ld">' + longDate(g.d) + '</span>' +
+          '<span><span class="lr">' + esc(L(g.r)) + '</span><br><span class="lm">' + esc(L(g.m)) + ' · ' + g.t +
+          (g.url ? ' · <a href="' + g.url + '" target="_blank" rel="noopener noreferrer">' + g.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') + '</a>' : '') + '</span><br>' +
+          (g.book ? '<span class="status">' + t('toBook') + '</span> ' : '') +
+          (g.real ? '<span class="status ok">' + t('realPrice') + '</span>' : '<span class="status est">' + t('est') + '</span>') + '</span>' +
+          '<span class="lp">' + esc(L(g.p)) + (g.x ? '<br><span class="lm">' + esc(L(g.x)) + '</span>' : '') + '</span>';
+        host.append(row);
+      });
+    }
+
+    function renderLengths() {
+      document.getElementById('lengths').innerHTML = lengths.map(function (x) {
+        return '<div class="len' + (x.chosen ? ' chosen' : '') + '"><b>' + esc(L(x.ti)) + '</b><b class="price">' + x.p + '</b><p class="small muted" style="margin:6px 0 0">' + esc(L(x.d)) + '</p></div>';
+      }).join('');
+    }
+
+    var ovMap, ovLayer;
+    function renderOverviewMap() {
+      if (!ovMap) ovMap = makeMap('map-overview');
+      if (ovLayer) ovLayer.remove();
+      ovLayer = L_.layerGroup().addTo(ovMap);
+      function label(ll, text, color, dy, dot) {
+        if (dot) L_.circleMarker(ll, { radius: 5, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).addTo(ovLayer);
+        L_.marker(ll, { interactive: false, icon: L_.divIcon({ className: '', html: '<span class="bigpin" style="background:' + color + ';transform:translate(-50%,calc(-50% + ' + (dy || 0) + 'px))">' + text + '</span>', iconSize: null }) }).addTo(ovLayer);
+      }
+      var mv = '#5b68cf', ar = lang === 'ar';
+      L_.polyline([P.tutzing, P.muc, P.vieHbf], { color: mv, weight: 4 }).addTo(ovLayer);
+      L_.polyline([P.vieHbf, P.praHln], { color: mv, weight: 4 }).addTo(ovLayer);
+      L_.polyline([P.praFlorenc, P.mucZob], { color: mv, weight: 4, dashArray: '2 8', lineCap: 'round' }).addTo(ovLayer);
+      L_.polyline([P.praHln, P.kutna], { color: cities.pra.color, weight: 3, dashArray: '8 6' }).addTo(ovLayer);
+      label(P.tutzing, ar ? '🏠 توتسينغ' : '🏠 Tutzing', '#15323a', 20, true);
+      label(P.muc, ar ? 'ميونخ' : 'München', '#516771', -20, true);
+      label(P.vieHbf, ar ? 'فيينا · ٣ ليالي' : 'Vienna · 3 nights', cities.vie.color, -22, true);
+      label(P.praHln, ar ? 'براغ · ٥ ليالي' : 'Prague · 5 nights', cities.pra.color, -22, true);
+      label(P.kutna, ar ? 'كوتنا هورا (يوم)' : 'Kutná Hora (day)', '#2f8f6f', 22, true);
+      var mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+      label(mid(P.muc, P.vieHbf), ar ? '٢٤ ديسمبر · 🚆 ٢٩٫٩٩ €' : '24 Dec · 🚆 €29.99', mv);
+      label(mid(P.vieHbf, P.praHln), ar ? '٢٧ ديسمبر · 🚆 ٢٠٫٩٠ €' : '27 Dec · 🚆 €20.90', mv);
+      label(mid(P.praFlorenc, P.mucZob), ar ? '١ يناير · 🚌 ١٩٫٩٠ €' : '1 Jan · 🚌 €19.90', mv);
+      ovMap.fitBounds(L_.latLngBounds([P.tutzing, P.vieHbf, P.praHln, P.kutna]), { padding: [30, 30] });
+    }
+
+    function renderStays() {
+      var host = document.getElementById('stay-cards'); host.replaceChildren();
+      ['vie', 'pra'].forEach(function (k) {
+        var c = cities[k], sx = TR()[k], isAb = tierKey === 'mid';
+        var nights = Math.round((dt(c.checkout) - dt(c.checkin)) / 864e5);
+        var card = el('article', 'stay ' + c.cls);
+        card.innerHTML =
+          '<h3>' + c.flag + ' ' + esc(L(c.name)) + ' · ' + nights + ' ' + t('nights') + '</h3>' +
+          '<div class="io">' +
+            '<div><b>' + t('checkin') + '</b><span>' + longDate(c.checkin) + '</span><br><span class="small muted">' + esc(L(c.checkinTime)) + '</span></div>' +
+            '<div><b>' + t('checkout') + '</b><span>' + longDate(c.checkout) + '</span><br><span class="small muted">' + esc(L(c.checkoutTime)) + '</span></div>' +
+          '</div>' +
+          '<div class="fields">' +
+            '<div><span>' + t('topPick') + '</span><em>' + esc(L(sx.pick)) + '</em></div>' +
+            '<div><span>' + t('price') + '</span><em><b style="color:var(--ink)">' + esc(L(sx.price)) + '</b> <span class="status ok">' + t('realPrice') + '</span></em></div>' +
+            '<div><span>' + t('hotel') + '</span><em>' + (c.hotel ? esc(c.hotel) : '<span class="status">' + t('notBooked') + '</span>') + '</em></div>' +
+            '<div><span>' + t('address') + '</span><em>' + (c.address ? esc(c.address) : '—') + '</em></div>' +
+            '<div><span>' + t('conf') + '</span><em>' + (c.conf ? esc(c.conf) : '—') + '</em></div>' +
+          '</div>' +
+          '<details class="more"><summary>' + t('altPick') + ' · ' + t('area') + '</summary><div class="inner small">' +
+            '<p style="margin:0 0 8px"><b>' + t('area') + ':</b> ' + esc(L(sx.area)) + '<br><span class="muted">' + esc(L(sx.why)) + '</span></p>' +
+            '<p style="margin:0 0 8px"><b>' + t('altPick') + ':</b> ' + esc(L(sx.alt)) + '</p>' +
+            '<p style="margin:0 0 8px"><b>' + t('note') + ':</b> ' + esc(L(sx.note)) + '</p>' +
+            '<a class="gm" href="' + (isAb ? abnb[k] : c.hw) + '" target="_blank" rel="noopener noreferrer">' + (isAb ? t('openAb') : t('openHw')) + '</a>' +
+          '</div></details>';
+        host.append(card);
+      });
+    }
+
+    var cityState = { vie: { sel: -1 }, pra: { sel: -1 } };
+    function buildCitySection(k) {
+      var c = cities[k];
+      document.getElementById(k).innerHTML =
+        '<div class="city-head"><div><h2>' + c.flag + ' <span class="cname"></span></h2><p class="muted cio" style="margin:4px 0 0"></p></div></div>' +
+        '<div class="daytabs" role="group"></div>' +
+        '<div class="city-grid">' +
+          '<div class="panel"><div id="map-' + k + '" class="map tall"></div><p class="map-note mnote"></p></div>' +
+          '<div class="panel timeline"></div>' +
+        '</div>';
+      cityState[k].map = makeMap('map-' + k);
+    }
+    function cityDays(k) { return days.map(function (d, i) { return { d: d, i: i }; }).filter(function (x) { return x.d.city === k; }); }
+    function selectDay(k, i) { cityState[k].sel = i; renderCity(k); }
+
+    function renderCity(k) {
+      var c = cities[k], st = cityState[k], sec = document.getElementById(k);
+      var nights = Math.round((dt(c.checkout) - dt(c.checkin)) / 864e5);
+      sec.querySelector('.cname').textContent = L(c.name) + ' · ' + L(c.country);
+      sec.querySelector('.cio').innerHTML = '🛏️ ' + t('checkin') + ': <b>' + longDate(c.checkin) + '</b> · ' + t('checkout') + ': <b>' + longDate(c.checkout) + '</b> · ' + nights + ' ' + t('nights');
+      sec.querySelector('.mnote').textContent = t('mapNote');
+      var list = cityDays(k);
+      var tabs = sec.querySelector('.daytabs'); tabs.replaceChildren();
+      var all = el('button', 'daytab', t('allDays')); all.type = 'button'; all.setAttribute('aria-pressed', String(st.sel === -1));
+      all.addEventListener('click', function () { selectDay(k, -1); });
+      tabs.append(all);
+      list.forEach(function (x) {
+        var b = el('button', 'daytab', '<span class="dot" style="background:' + x.d.color + '"></span>' + t('day') + ' ' + (x.i + 1) + ' · ' + fmt(x.d.d, { day: 'numeric', month: 'short' }));
+        b.type = 'button'; b.setAttribute('aria-pressed', String(st.sel === x.i)); b.title = L(x.d.ti);
+        b.addEventListener('click', function () { selectDay(k, x.i); });
+        tabs.append(b);
+      });
+
+      var map = st.map;
+      if (st.layer) st.layer.remove();
+      st.layer = L_.layerGroup().addTo(map);
+      st.markers = {};
+      var shown = st.sel === -1 ? list : list.filter(function (x) { return x.i === st.sel; });
+      var bounds = [];
+      L_.circle(TR()[k].ll, { radius: c.areaR, color: c.color, weight: 1, fillOpacity: .08, dashArray: '4 4' }).addTo(st.layer).bindTooltip('🛏️ ' + L(TR()[k].short), { direction: 'top' });
+      shown.forEach(function (x) {
+        var pts = [], n = 0;
+        x.d.s.forEach(function (s0, si) {
+          var s = stopOf(s0);
+          if (!s.ll) return;
+          n++; pts.push(s.ll);
+          if (!(st.sel === -1 && x.d.trip)) bounds.push(s.ll);
+          var html = '<div class="pin' + (s.k === 'photo' ? ' photo' : '') + '" style="background:' + x.d.color + ';position:relative">' + n + '</div>';
+          st.markers[x.i + '-' + si] = L_.marker(s.ll, { icon: L_.divIcon({ className: '', html: html, iconSize: [26, 26], iconAnchor: [13, 13] }) })
+            .bindPopup('<b>' + kindIcon[s.k] + ' ' + esc(L(s.n)) + '</b><br>' + t('day') + ' ' + (x.i + 1) + ' · ' + s.t + (L(s.d) ? '<br><span style="color:#516771">' + esc(L(s.d)) + '</span>' : ''))
+            .addTo(st.layer);
+        });
+        if (pts.length > 1) L_.polyline(pts, { color: x.d.color, weight: 4, opacity: .85, dashArray: x.d.trip ? '8 6' : null }).addTo(st.layer);
+      });
+      if (bounds.length) map.fitBounds(L_.latLngBounds(bounds), { padding: [36, 36], maxZoom: 16 }); else map.setView(c.center, 13);
+
+      var tl = sec.querySelector('.timeline'); tl.replaceChildren();
+      shown.forEach(function (x) {
+        var blk = el('div', 'day-block');
+        blk.append(el('div', 'day-title', '<span class="dot" style="background:' + x.d.color + '"></span>' + t('day') + ' ' + (x.i + 1) + ' · ' + esc(L(x.d.ti)) + ' <small>' + longDate(x.d.d) + '</small>'));
+        var n = 0;
+        x.d.s.forEach(function (s0, si) {
+          var s = stopOf(s0);
+          var hasLL = !!s.ll; if (hasLL) n++;
+          var row = el('div', 'stop' + (hasLL ? ' clickable' : ''));
+          row.innerHTML = '<span class="tm">' + s.t + '</span>' +
+            '<span class="num' + (hasLL ? '' : ' none') + '" style="background:' + x.d.color + '">' + (hasLL ? n : kindIcon[s.k]) + '</span>' +
+            '<span><span class="nm">' + (hasLL ? kindIcon[s.k] + ' ' : '') + esc(L(s.n)) + '</span>' + scoreBadge(s) + (L(s.d) ? '<br><span class="ds">' + esc(L(s.d)) + '</span>' : '') + '</span>';
+          if (hasLL) row.addEventListener('click', function () {
+            var m = st.markers[x.i + '-' + si];
+            if (m) { map.setView(s.ll, Math.max(map.getZoom(), 15)); m.openPopup(); }
+          });
+          blk.append(row);
+        });
+        var g = gmapsLink(x.d);
+        if (g) { var a = el('a', 'gm', t('gmaps')); a.href = g; a.target = '_blank'; a.rel = 'noopener noreferrer'; blk.append(a); }
+        tl.append(blk);
+      });
+    }
+
+    function renderBudget() {
+      document.getElementById('budget-table').innerHTML = '<caption style="text-align:start;padding-bottom:8px"><span class="plan-pill">' + t('planNow') + ': ' + esc(L(TR().name)) + '</span></caption>' + budgetFor(tierKey).map(function (r) {
+        return '<tr><td>' + esc(L(r[0])) + '</td><td class="num">' + eur(r[1]) + '</td></tr>';
+      }).join('') + '<tr class="total"><td>' + t('total') + '</td><td class="num">' + eur(totalFor(tierKey)) + '</td></tr>';
+      document.getElementById('sights-table').innerHTML = '<tr><th>' + t('thSight') + '</th><th>' + t('thCity') + '</th><th class="num">' + t('thPrice') + '</th></tr>' +
+        sights.map(function (r) { return '<tr><td>' + esc(L(r[0])) + '</td><td>' + cities[r[1]].flag + ' ' + esc(L(cities[r[1]].name)) + '</td><td class="num">' + r[2] + '</td></tr>'; }).join('');
+    }
+
+    function renderSteps() {
+      var host = document.getElementById('checklist'); host.replaceChildren();
+      var done = {};
+      try { done = JSON.parse(localStorage.getItem('trip-steps') || '{}'); } catch (e) {}
+      steps.forEach(function (s, i) {
+        var row = el('label', 'check' + (done[i] ? ' done' : ''));
+        row.innerHTML = '<input type="checkbox"' + (done[i] ? ' checked' : '') + '><span class="ct"><b>' + (i + 1) + '.</b> ' + esc(L(s)) +
+          (s[2] ? ' · <a href="' + ((i === 3 || i === 4) && tierKey === 'mid' ? abnb[i === 3 ? 'vie' : 'pra'] : s[2]) + '"' + (s[2].charAt(0) === '#' ? '' : ' target="_blank"') + ' rel="noopener noreferrer">' + (lang === 'ar' ? 'افتح ↗' : 'open ↗') + '</a>' : '') + '</span>';
+        row.querySelector('input').addEventListener('change', function (e) {
+          done[i] = e.target.checked; row.classList.toggle('done', e.target.checked);
+          try { localStorage.setItem('trip-steps', JSON.stringify(done)); } catch (er) {}
+        });
+        host.append(row);
+      });
+    }
+
+    function renderResearch() {
+      var host = document.getElementById('research-list'); host.replaceChildren();
+      research.forEach(function (r) {
+        var d = el('details', 'more');
+        var rows = r.rows.map(function (x) {
+          return '<tr' + (x[3] ? ' class="pick"' : '') + '><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td class="num">' + esc(x[2]) + (x[3] ? ' ✓' : '') + '</td></tr>';
+        }).join('');
+        d.innerHTML = '<summary>' + esc(L(r.h)) + '</summary><div class="inner table-scroll"><table>' + rows + '</table>' +
+          (r.note ? '<p class="small muted" style="margin:10px 0 0">' + esc(L(r.note)) + '</p>' : '') +
+          (r.link ? '<a class="gm" href="' + cities[r.link].hw + '" target="_blank" rel="noopener noreferrer">' + t('openHw') + '</a>' : '') + '</div>';
+        host.append(d);
+      });
+    }
+
+    function renderTips() {
+      document.getElementById('tips').innerHTML = tips.map(function (tp) {
+        return '<article class="panel"><h3>' + esc(L(tp.h)) + '</h3><ul>' + tp.li.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul></article>';
+      }).join('');
+    }
+
+    function scoreBadge(s) {
+      var v = s.ll && scoreByLL[s.ll.join(',')];
+      if (!v) return '';
+      return '<span class="score ' + (v >= 9 ? 's9' : v >= 7 ? 's7' : 's5') + '" title="' + (v <= 6 ? t('skipNote') : '') + '">' + v + '/10</span>';
+    }
+    function renderRanking() {
+      var host = document.getElementById('rank-cards'); host.replaceChildren();
+      ['vie', 'pra'].forEach(function (k) {
+        var c = cities[k], card = el('article', 'stay ' + c.cls);
+        card.append(el('h3', '', c.flag + ' ' + esc(L(c.name))));
+        ranking[k].slice().sort(function (a, b) { return b[0] - a[0]; }).forEach(function (r) {
+          var row = el('div', 'rank-row');
+          var cls = r[0] >= 9 ? 's9' : r[0] >= 7 ? 's7' : 's5';
+          row.innerHTML = '<span class="big score ' + cls + '" style="margin:0">' + r[0] + '</span>' +
+            '<span><b>' + esc(L(r[1])) + '</b>' + (r[0] <= 6 ? ' <span class="small muted">· ' + t('skipNote') + '</span>' : '') + '<br><span class="small muted">' + esc(L(r[2])) + ' · ' + r[5] + '</span></span>';
+          var b = el('button', 'rd', t('day') + ' ' + r[3]); b.type = 'button';
+          b.addEventListener('click', function () { selectDay(k, r[3] - 1); document.getElementById(k).scrollIntoView({ behavior: 'smooth' }); });
+          row.append(b); card.append(row);
+        });
+        host.append(card);
+      });
+    }
+    function renderApps() {
+      document.getElementById('app-list').innerHTML = apps.map(function (a) {
+        return '<div class="app"><span><b>' + esc(a[0]) + '</b><br><span class="small muted">' + esc(L(a[1])) + '</span></span><span class="must' + (a[2] ? '' : ' opt') + '">' + (a[2] ? t('must') : t('useful')) + '</span></div>';
+      }).join('');
+      document.getElementById('city-moves').innerHTML = cityMoves.map(function (m) {
+        return '<p style="margin:0 0 12px"><b>' + m[0] + '</b><br><span class="small">' + esc(L(m[1])) + '</span></p>';
+      }).join('');
+      document.getElementById('planb').innerHTML = '<h3 style="margin:20px 0 4px;font-size:18px">' + t('planBTitle') + '</h3>' + planB.map(function (p) {
+        return '<details class="more"><summary>' + esc(L(p[0])) + '</summary><div class="inner"><ul style="margin:0;padding-inline-start:20px">' + p[1].map(function (x) { return '<li style="margin-bottom:6px">' + esc(L(x)) + '</li>'; }).join('') + '</ul></div></details>';
+      }).join('');
+    }
+
+    function renderRestaurants() {
+      var host = document.getElementById('rest-cards'); host.replaceChildren();
+      ['vie', 'pra'].forEach(function (k) {
+        var c = cities[k], card = el('article', 'stay ' + c.cls);
+        card.append(el('h3', '', c.flag + ' ' + esc(L(c.name))));
+        restaurants[k].forEach(function (r) {
+          var q = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r[0] + ', ' + r[4]);
+          var row = el('div', 'rest');
+          row.innerHTML = '<div class="rh"><span class="rn">' + esc(r[0]) + '</span><span class="hal ' + (r[5] ? 'yes' : 'ask') + '">' + (r[5] ? t('halYes') : t('halAsk')) + '</span></div>' +
+            '<div class="rt">' + esc(L(r[1])) + ' · ★ ' + r[2] + ' (' + r[3] + ') · ' + r[6] + ' · ' + t('nearDay') + ' ' + t('day') + ' ' + r[7] + '</div>' +
+            '<div class="small">' + esc(L(r[8])) + '</div>' +
+            '<div class="small muted">📍 ' + esc(r[4]) + '</div>' +
+            '<a class="gm" href="' + q + '" target="_blank" rel="noopener noreferrer">' + t('mapsOpen') + '</a>';
+          card.append(row);
+        });
+        host.append(card);
+      });
+      var n = el('p', 'small muted', esc(t('closedNote'))); n.style.gridColumn = '1 / -1'; n.style.margin = '0';
+      host.append(n);
+    }
+
+    function renderTiers() {
+      var host = document.getElementById('tiers'); host.replaceChildren();
+      ['low', 'best', 'mid'].forEach(function (k) {
+        var x = tiers[k], on = k === tierKey;
+        var b = el('button', 'tier');
+        b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+        b.innerHTML = '<span class="tn">' + esc(L(x.name)) + (x.rec ? ' <span class="badge">' + t('recommended') + '</span>' : '') + '</span>' +
+          '<span class="tp">' + eur(Math.round(totalFor(k))) + '</span>' +
+          '<span class="small muted">' + esc(L(x.vie.short)) + ' + ' + esc(L(x.pra.short)) + '</span>' +
+          '<ul>' + x.gets.map(function (g) { return '<li>' + esc(L(g)) + '</li>'; }).join('') + '</ul>' +
+          (on ? '<span class="sel">' + t('chosen') + '</span>' : '');
+        b.addEventListener('click', function () {
+          tierKey = k;
+          try { localStorage.setItem('trip-tier', k); } catch (e) {}
+          render();
+        });
+        host.append(b);
+      });
+    }
+
+    /* ===== ROUTE OPTIONS (A / B / C). Prices checked live on 3 Dec 2026. ===== */
+    var routeKey = 'A';
+    try { routeKey = localStorage.getItem('trip-route') || 'A'; } catch (e) {}
+    var U = {
+      db: 'https://int.bahn.de/en', rj: 'https://regiojet.com', fx: 'https://www.flixbus.com', wb: 'https://westbahn.at/en/',
+      bkPra3: 'https://www.booking.com/searchresults.html?ss=Prague&checkin=2026-12-27&checkout=2026-12-30&group_adults=1&no_rooms=1&group_children=0&order=price&selected_currency=EUR',
+      bkKru: 'https://www.booking.com/searchresults.html?ss=%C4%8Cesk%C3%BD+Krumlov&checkin=2026-12-30&checkout=2027-01-01&group_adults=1&no_rooms=1&group_children=0&order=price&selected_currency=EUR',
+      bkSzg: 'https://www.booking.com/searchresults.html?ss=Salzburg&checkin=2027-01-01&checkout=2027-01-02&group_adults=1&no_rooms=1&group_children=0&order=price&selected_currency=EUR'
+    };
+    // shared legs
+    var LEG = {
+      vie: { d: ['Thu 24 Dec · Tutzing → Vienna', 'الخميس ٢٤ ديسمبر · توتسينغ ← فيينا'],
+        main: ['S6 early enough to be at München Hbf by 07:30 → ICE 08:03 → Wien Hbf 12:48 (direct)', 'S6 بدري بحيث توصل محطة ميونخ ٠٧:٣٠ ← ICE ٠٨:٠٣ ← فيينا ١٢:٤٨ (مباشر)'], p: 29.99, url: U.db, by: 'DB',
+        buf: ['30 min spare at München Hbf. The €29.99 Sparpreis is for this train only.', '٣٠ دقيقة زيادة في محطة ميونخ. سعر ٢٩٫٩٩ € للقطر ده بس.'],
+        bk: [
+          ['S6 late (DB delay of 20+ min expected)? You may take the next ICE/Railjet with the same ticket. Show the delay in DB Navigator.', 'الـS6 اتأخرت (تأخير DB متوقع ٢٠ دقيقة+)؟ تقدر تركب الـICE/Railjet اللي بعده بنفس التذكرة. وريهم التأخير في DB Navigator.'],
+          ['Missed it yourself: free regional train (Deutschlandticket) to Salzburg Hbf (hourly), then Westbahn Salzburg → Wien Westbahnhof every 30 min, 2h30, €29–49.', 'فاتك بسببك: قطر إقليمي ببلاش (دويتشلاند تيكت) لسالزبورغ (كل ساعة)، وبعدين Westbahn سالزبورغ ← فيينا Westbahnhof كل نص ساعة، ٢:٣٠ ساعة، ٢٩–٤٩ €.'],
+          ['Or FlixBus München → Wien 12:30 → 18:40 (€40.99) or 13:30 → 19:00 (€34.99).', 'أو فليكس باص ميونخ ← فيينا ١٢:٣٠ ← ١٨:٤٠ (٤٠٫٩٩ €) أو ١٣:٣٠ ← ١٩:٠٠ (٣٤٫٩٩ €).']] },
+      pra: { d: ['Sun 27 Dec · Vienna → Prague', 'الحد ٢٧ ديسمبر · فيينا ← براغ'],
+        main: ['RegioJet train 10:39 → Praha hl.n. 14:53 (direct, free coffee)', 'قطر RegioJet ١٠:٣٩ ← براغ ١٤:٥٣ (مباشر، قهوة ببلاش)'], p: 32.90, url: U.rj, by: 'RegioJet',
+        buf: ['Slow breakfast, check out and leave the hostel at 09:45 (Wien Hbf is 5–15 min away). Cheapest is the 06:39 train (€20.90) but you must leave at 05:55.', 'فطار على مهلك، اعمل تشيك أوت واخرج ٠٩:٤٥ (محطة فيينا على بعد ٥–١٥ دقيقة). الأرخص قطر ٠٦:٣٩ (٢٠٫٩٠ €) بس لازم تخرج ٠٥:٥٥.'],
+        bk: [
+          ['RegioJet bus 11:45 → 16:30 (€19.90)', 'أتوبيس RegioJet ١١:٤٥ ← ١٦:٣٠ (١٩٫٩٠ €)'],
+          ['FlixBus 12:30 → 16:40 (€26.99)', 'فليكس باص ١٢:٣٠ ← ١٦:٤٠ (٢٦٫٩٩ €)'],
+          ['RegioJet train 14:39 → 18:52 (€32.90) · bus 15:45 → 20:30 (€19.90)', 'قطر RegioJet ١٤:٣٩ ← ١٨:٥٢ (٣٢٫٩٠ €) · أتوبيس ١٥:٤٥ ← ٢٠:٣٠ (١٩٫٩٠ €)'],
+          ['Running late? Change the ticket in the RegioJet app before departure (free or small fee up to 15 min before).', 'هتتأخر؟ غيّر التذكرة في تطبيق RegioJet قبل القيام (ببلاش أو رسوم بسيطة لحد ١٥ دقيقة قبل).']] },
+      kru: { d: ['Wed 30 Dec · Prague → Český Krumlov', 'الأربع ٣٠ ديسمبر · براغ ← تشيسكي كروملوف'],
+        main: ['RegioJet bus 10:00 → Český Krumlov 12:40 (direct)', 'أتوبيس RegioJet ١٠:٠٠ ← تشيسكي كروملوف ١٢:٤٠ (مباشر)'], p: 12.60, url: U.rj, by: 'RegioJet',
+        buf: ['Leave the hostel at 09:00, be at the stop by 09:40. The stop name is on the ticket (often Na Knížecí, metro B Anděl, or Florenc): check it the night before.', 'اخرج من الهوستيل ٠٩:٠٠، وكن في المحطة ٠٩:٤٠. اسم المحطة مكتوب على التذكرة (غالبًا Na Knížecí، مترو B Anděl، أو Florenc): اتأكد منها بالليل.'],
+        bk: [
+          ['RegioJet buses every hour: 11:00, 12:00, 14:00, 16:00 (€12.60), arrive 2h40 later', 'أتوبيسات RegioJet كل ساعة: ١١:٠٠، ١٢:٠٠، ١٤:٠٠، ١٦:٠٠ (١٢٫٦٠ €)، بتوصل بعد ٢:٤٠ ساعة'],
+          ['FlixBus 12:00 → 15:10 (€11.49) · 14:30 → 17:05 (€18.99)', 'فليكس باص ١٢:٠٠ ← ١٥:١٠ (١١٫٤٩ €) · ١٤:٣٠ ← ١٧:٠٥ (١٨٫٩٩ €)'],
+          ['Last sensible one: 16:00 → 18:40. Dark from ~16:10, so earlier is nicer.', 'آخر واحد معقول: ١٦:٠٠ ← ١٨:٤٠. الدنيا بتضلم من ~١٦:١٠، فبدري أحلى.']] }
+    };
+    var routes = {
+      A: { name: ['⭐ A · Vienna + Prague + Český Krumlov', '⭐ A · فيينا + براغ + تشيسكي كروملوف'], rec: true,
+        short: ['Vienna 3 · Prague 3 · Krumlov 2 · home 1 Jan ~20:30', 'فيينا ٣ · براغ ٣ · كروملوف ٢ · البيت ١ يناير ~٢٠:٣٠'],
+        tired: ['😌 Easy–medium: 4 travel days, each one direct ride. Longest: 5h40 bus on 1 Jan after a slow morning.', '😌 سهل–متوسط: ٤ أيام سفر، كل يوم ركوبة واحدة مباشرة. الأطول: أتوبيس ٥:٤٠ ساعة يوم ١ يناير بعد صباح هادي.'],
+        worth: ['Worth it: Krumlov is one of the prettiest small towns in Europe (UNESCO), only 2h40 from Prague. Replaces 2 extra Prague days.', 'تستاهل: كروملوف من أحلى المدن الصغيرة في أوروبا (يونسكو)، ٢:٤٠ ساعة بس من براغ. بدل يومين زيادة في براغ.'],
+        pros: [['Cheaper than B by ~€59', 'أرخص من B بـ~٥٩ €'], ['A fairytale town + 3 full Prague days (enough for the top sights)', 'مدينة زي الحواديت + ٣ أيام كاملة في براغ (كفاية لأهم الأماكن)'], ['1 Jan: sleep in, one direct bus, no changes', '١ يناير: نوم براحتك، أتوبيس واحد مباشر، من غير تغيير']],
+        cons: [['NYE is quiet (small town, no big show)', 'رأس السنة هادية (مدينة صغيرة، مفيش عرض كبير)'], ['Very little halal food in Krumlov: bring food from Prague', 'أكل حلال قليل جدًا في كروملوف: خد أكل معاك من براغ'], ['No Kutná Hora day trip', 'مفيش رحلة كوتنا هورا']],
+        days: [
+          ['24 Dec', ['🚆 Tutzing → Vienna. Afternoon: St. Stephen\'s, Graben, Michaelerplatz at blue hour.', '🚆 توتسينغ ← فيينا. بعد الضهر: ستيفان، جرابن، ميخائيلر بلاتس وقت الغروب.']],
+          ['25–26 Dec', ['📍 Vienna days 2–3 (see the Vienna section below).', '📍 أيام فيينا ٢–٣ (شوف قسم فيينا تحت).']],
+          ['27 Dec', ['🚆 Vienna → Prague 10:39 → 14:53. Old Town Square + clock at sunset.', '🚆 فيينا ← براغ ١٠:٣٩ ← ١٤:٥٣. ميدان المدينة القديمة + الساعة وقت الغروب.']],
+          ['28 Dec', ['📍 Charles Bridge early, Prague Castle, Strahov, Letná sunset (Prague day 2 below).', '📍 جسر تشارلز بدري، قلعة براغ، ستراهوف، غروب ليتنا (يوم براغ ٢ تحت).']],
+          ['29 Dec', ['📍 Kampa, Lennon Wall, Petřín, Vyšehrad, Bridge Tower sunset (Prague day 3). Evening: black light theatre if you like.', '📍 كامبا، حيطة لينون، بيترين، فيشهراد، غروب برج الجسر (يوم براغ ٣). بالليل: مسرح الضوء الأسود لو حابب.']],
+          ['30 Dec', ['🚌 Prague → Krumlov 10:00 → 12:40. Walk the old town, Cloak Bridge, Seminary Garden view at sunset.', '🚌 براغ ← كروملوف ١٠:٠٠ ← ١٢:٤٠. لف المدينة القديمة، جسر العباءة، منظر حديقة السيمينار وقت الغروب.']],
+          ['31 Dec', ['📍 Krumlov slow day: castle courtyards, river viewpoints, early dinner, quiet NYE on the bridge.', '📍 يوم هادي في كروملوف: ساحات القلعة، مناظر النهر، عشا بدري، رأس سنة هادية على الجسر.']],
+          ['1 Jan', ['🚌 Sleep in. FlixBus 13:35 → München 19:15, S6 → home ~20:30.', '🚌 نام براحتك. فليكس باص ١٣:٣٥ ← ميونخ ١٩:١٥، S6 ← البيت ~٢٠:٣٠.']],
+          ['2–3 Jan', ['🛋️ Rest at home. Work on 4 Jan.', '🛋️ راحة في البيت. الشغل ٤ يناير.']]],
+        legs: ['vie', 'pra', 'kru', {
+          d: ['Fri 1 Jan · Krumlov → München → Tutzing', 'الجمعة ١ يناير · كروملوف ← ميونخ ← توتسينغ'],
+          main: ['FlixBus 13:35 → München 19:15 (direct), then S6 → Tutzing ~20:30 (€0)', 'فليكس باص ١٣:٣٥ ← ميونخ ١٩:١٥ (مباشر)، وبعدين S6 ← توتسينغ ~٢٠:٣٠ (٠ €)'], p: 29.49, url: U.fx, by: 'FlixBus',
+          buf: ['Check out 11:00, lunch, be at the Krumlov bus station by 13:15 (10–15 min walk downhill). FlixBus does not wait.', 'تشيك أوت ١١:٠٠، غدا، وكن في محطة أتوبيس كروملوف ١٣:١٥ (١٠–١٥ دقيقة مشي نزول). فليكس باص مش بيستنى.'],
+          bk: [
+            ['Earlier option: FlixBus 09:35 → München 16:05 (1 change, €34.48)', 'اختيار أبدر: فليكس باص ٠٩:٣٥ ← ميونخ ١٦:٠٥ (تغيير واحد، ٣٤٫٤٨ €)'],
+            ['Missed the 13:35: train 12:56 → Salzburg 17:49 (via České Budějovice + Linz, buy at the station / ČD app), then free train 18:05 → Tutzing 20:59', 'فاتك ١٣:٣٥: قطر ١٢:٥٦ ← سالزبورغ ١٧:٤٩ (عن طريق تشيسكي بوديوفيتسه + لينتس، من المحطة / تطبيق ČD)، وبعدين قطر ببلاش ١٨:٠٥ ← توتسينغ ٢٠:٥٩'],
+            ['Last resort: RegioJet 12:00 → München 21:45 (1 change, €32.50), or stay 1 more night (Hostel Merlin ~€20) and go on 2 Jan', 'آخر حل: RegioJet ١٢:٠٠ ← ميونخ ٢١:٤٥ (تغيير واحد، ٣٢٫٥٠ €)، أو بات ليلة كمان (Hostel Merlin ~٢٠ €) وارجع ٢ يناير']] }],
+        tickets: [[['München → Vienna ICE', 'ميونخ ← فيينا ICE'], 29.99], [['Vienna → Prague RegioJet 10:39', 'فيينا ← براغ RegioJet ١٠:٣٩'], 32.90], [['Prague → Krumlov RegioJet bus', 'براغ ← كروملوف أتوبيس RegioJet'], 12.60], [['Krumlov → München FlixBus', 'كروملوف ← ميونخ فليكس باص'], 29.49], [['S6 + regional trains (Deutschlandticket)', 'S6 + قطارات إقليمية (دويتشلاند تيكت)'], 0]],
+        beds: [['pra3'], ['kru']] },
+      B: { name: ['B · Vienna + Prague only', 'B · فيينا + براغ بس'],
+        short: ['Vienna 3 · Prague 5 · home 1 Jan ~19:30', 'فيينا ٣ · براغ ٥ · البيت ١ يناير ~١٩:٣٠'],
+        tired: ['😌 Easiest: only 3 travel days. Longest: 4h45 bus on 1 Jan.', '😌 الأسهل: ٣ أيام سفر بس. الأطول: أتوبيس ٤:٤٥ ساعة يوم ١ يناير.'],
+        worth: ['Simplest: one bed in Prague for 5 nights, NYE in a big city, Kutná Hora day trip. Your friend thinks 5 Prague days is a lot.', 'الأبسط: سرير واحد في براغ ٥ ليالي، رأس السنة في مدينة كبيرة، رحلة يوم لكوتنا هورا. صاحبك شايف إن ٥ أيام في براغ كتير.'],
+        pros: [['Fewest moves, no extra packing', 'أقل تنقل، من غير لم شنط زيادة'], ['NYE in Prague (lively) + Kutná Hora bone church', 'رأس السنة في براغ (زحمة وحيوية) + كنيسة العظام في كوتنا هورا'], ['Lots of halal food all week', 'أكل حلال كتير طول الأسبوع']],
+        cons: [['~€59 more than A (Prague beds are expensive over NYE)', '~٥٩ € أغلى من A (سراير براغ غالية في رأس السنة)'], ['Prague days 4–5 can feel slow', 'أيام براغ ٤–٥ ممكن تبقى مملة شوية']],
+        days: [
+          ['24–26 Dec', ['📍 Vienna, same as A.', '📍 فيينا، زي A.']],
+          ['27 Dec', ['🚆 Vienna → Prague 10:39 → 14:53.', '🚆 فيينا ← براغ ١٠:٣٩ ← ١٤:٥٣.']],
+          ['28–29 Dec', ['📍 Prague days 2–3 (see the Prague section below).', '📍 أيام براغ ٢–٣ (شوف قسم براغ تحت).']],
+          ['30 Dec', ['🗺️ Kutná Hora day trip by train (~€10), black light theatre at night.', '🗺️ رحلة يوم لكوتنا هورا بالقطر (~١٠ €)، ومسرح الضوء الأسود بالليل.']],
+          ['31 Dec', ['🎆 Josefov, nap, NYE dinner, Riegrovy sady at 23:00.', '🎆 يوزيفوف، نوم شوية، عشا رأس السنة، ريجروفي سادي الساعة ٢٣:٠٠.']],
+          ['1 Jan', ['🚌 Charles Bridge in daylight, lunch, RegioJet bus 13:30 → München 18:15, S6 → home ~19:30.', '🚌 جسر تشارلز في النور، غدا، أتوبيس RegioJet ١٣:٣٠ ← ميونخ ١٨:١٥، S6 ← البيت ~١٩:٣٠.']],
+          ['2–3 Jan', ['🛋️ Rest at home. Work on 4 Jan.', '🛋️ راحة في البيت. الشغل ٤ يناير.']]],
+        legs: ['vie', 'pra', {
+          d: ['Fri 1 Jan · Prague → München → Tutzing', 'الجمعة ١ يناير · براغ ← ميونخ ← توتسينغ'],
+          main: ['RegioJet bus 13:30 → München ZOB 18:15 (direct), S6 from Hackerbrücke → Tutzing ~19:30 (€0)', 'أتوبيس RegioJet ١٣:٣٠ ← ميونخ ZOB ١٨:١٥ (مباشر)، S6 من هاكربروكه ← توتسينغ ~١٩:٣٠ (٠ €)'], p: 19.90, url: U.rj, by: 'RegioJet',
+          buf: ['Check out 11:00, lunch near Florenc (Anatolia Grill), be at the stop by 13:10.', 'تشيك أوت ١١:٠٠، غدا جنب Florenc (Anatolia Grill)، وكن في المحطة ١٣:١٠.'],
+          bk: [['RegioJet 17:00 (€19.90) → München ~21:45', 'RegioJet ١٧:٠٠ (١٩٫٩٠ €) ← ميونخ ~٢١:٤٥'], ['FlixBus Prague → München (~€31–45, several a day)', 'فليكس باص براغ ← ميونخ (~٣١–٤٥ €، كذا واحد في اليوم)'], ['Worst case: night bus 23:00 or stay one more night; you still have 2 free days', 'أسوأ حاجة: أتوبيس الليل ٢٣:٠٠ أو بات ليلة كمان؛ لسه معاك يومين']] }],
+        tickets: [[['München → Vienna ICE', 'ميونخ ← فيينا ICE'], 29.99], [['Vienna → Prague RegioJet 10:39', 'فيينا ← براغ RegioJet ١٠:٣٩'], 32.90], [['Prague → München RegioJet bus', 'براغ ← ميونخ أتوبيس RegioJet'], 19.90], [['Kutná Hora train (return)', 'قطر كوتنا هورا (رايح جاي)'], 10], [['S6 (Deutschlandticket)', 'S6 (دويتشلاند تيكت)'], 0]],
+        beds: [['pra5']] },
+      C: { name: ['C · A + a Salzburg stop on the way home', 'C · A + وقفة في سالزبورغ في الرجوع'],
+        short: ['Vienna 3 · Prague 3 · Krumlov 2 · Salzburg afternoon · home 1 Jan ~19:00', 'فيينا ٣ · براغ ٣ · كروملوف ٢ · بعد ضهر في سالزبورغ · البيت ١ يناير ~١٩:٠٠'],
+        tired: ['😓 Hardest: 1 Jan = 09:35 bus right after NYE + 3 h walking + 3 h train.', '😓 الأتعب: ١ يناير = أتوبيس ٠٩:٣٥ بعد رأس السنة على طول + ٣ ساعات مشي + ٣ ساعات قطر.'],
+        worth: ['Only ~€7 cheaper than A, but Salzburg gets just 3 rushed hours. Salzburg is 2–3 h from home and free with your Deutschlandticket: better as a relaxed day trip on any weekend in 2027.', 'أرخص من A بـ~٧ € بس، لكن سالزبورغ هتاخد ٣ ساعات مستعجلة. سالزبورغ على بعد ٢–٣ ساعات من البيت وببلاش بالدويتشلاند تيكت: أحسن رحلة يوم على رواقة في أي ويك إند في ٢٠٢٧.'],
+        pros: [['Cheapest on paper', 'الأرخص على الورق'], ['Christmas market still open on 1 Jan (from 11:00)', 'سوق الكريسماس لسه فاتح يوم ١ يناير (من ١١:٠٠)'], ['Optional: sleep in Salzburg (YoHo dorm €33) and go home on 2 Jan', 'اختياري: بات في سالزبورغ (YoHo سرير ٣٣ €) وارجع ٢ يناير']],
+        cons: [['Tiring New Year\'s Day', 'يوم رأس سنة متعب'], ['Only 1 rest day if you sleep in Salzburg', 'يوم راحة واحد بس لو بت في سالزبورغ'], ['FlixBus and trains on a holiday: less backup', 'فليكس باص وقطارات في يوم إجازة: بدائل أقل']],
+        days: [
+          ['24–30 Dec', ['Same as A.', 'زي A بالظبط.']],
+          ['31 Dec', ['📍 Krumlov, early night (bus at 09:35).', '📍 كروملوف، نوم بدري (الأتوبيس ٠٩:٣٥).']],
+          ['1 Jan', ['🚌 FlixBus 09:35 → Salzburg 12:50. Old Town, Getreidegasse, Cathedral, Christmas market, Mirabell. Free train 16:05 → Tutzing 18:59.', '🚌 فليكس باص ٠٩:٣٥ ← سالزبورغ ١٢:٥٠. المدينة القديمة، جيترايده جاسه، الكاتدرائية، سوق الكريسماس، ميرابل. قطر ببلاش ١٦:٠٥ ← توتسينغ ١٨:٥٩.']],
+          ['2–3 Jan', ['🛋️ Rest (or come home on 2 Jan if you sleep in Salzburg).', '🛋️ راحة (أو ارجع ٢ يناير لو بت في سالزبورغ).']]],
+        legs: ['vie', 'pra', 'kru', {
+          d: ['Fri 1 Jan · Krumlov → Salzburg → Tutzing', 'الجمعة ١ يناير · كروملوف ← سالزبورغ ← توتسينغ'],
+          main: ['FlixBus 09:35 → Salzburg 12:50 (direct) · then train RE5 16:05 → Tutzing 18:59 (1 change in München, €0 with Deutschlandticket)', 'فليكس باص ٠٩:٣٥ ← سالزبورغ ١٢:٥٠ (مباشر) · وبعدين قطر RE5 ١٦:٠٥ ← توتسينغ ١٨:٥٩ (تغيير واحد في ميونخ، ٠ € بالدويتشلاند تيكت)'], p: 21.99, url: U.fx, by: 'FlixBus',
+          buf: ['Check out 09:00, at the bus station by 09:20. In Salzburg be back at the Hbf by 15:45.', 'تشيك أوت ٠٩:٠٠، وكن في محطة الأتوبيس ٠٩:٢٠. في سالزبورغ ارجع المحطة ١٥:٤٥.'],
+          bk: [
+            ['Missed the 09:35: FlixBus 13:35 → Salzburg 16:50 (€21.99), then train 17:05 → Tutzing 19:59', 'فاتك ٠٩:٣٥: فليكس باص ١٣:٣٥ ← سالزبورغ ١٦:٥٠ (٢١٫٩٩ €)، وبعدين قطر ١٧:٠٥ ← توتسينغ ١٩:٥٩'],
+            ['Train 10:39 → Salzburg 15:49 (via České Budějovice + Linz, buy at the station)', 'قطر ١٠:٣٩ ← سالزبورغ ١٥:٤٩ (عن طريق تشيسكي بوديوفيتسه + لينتس، من المحطة)'],
+            ['Free trains Salzburg → Tutzing every hour at :05 (2h54): 17:05, 18:05, 19:05 → home 21:59 is the last comfortable one', 'قطارات ببلاش سالزبورغ ← توتسينغ كل ساعة الساعة :٠٥ (٢:٥٤): ١٧:٠٥، ١٨:٠٥، ١٩:٠٥ ← البيت ٢١:٥٩ آخر واحد مريح']] }],
+        tickets: [[['München → Vienna ICE', 'ميونخ ← فيينا ICE'], 29.99], [['Vienna → Prague RegioJet 10:39', 'فيينا ← براغ RegioJet ١٠:٣٩'], 32.90], [['Prague → Krumlov RegioJet bus', 'براغ ← كروملوف أتوبيس RegioJet'], 12.60], [['Krumlov → Salzburg FlixBus', 'كروملوف ← سالزبورغ فليكس باص'], 21.99], [['Salzburg → Tutzing + S6 (Deutschlandticket)', 'سالزبورغ ← توتسينغ + S6 (دويتشلاند تيكت)'], 0]],
+        beds: [['pra3'], ['kru'], ['szg']] }
+    };
+    // beds per route: Prague 3 nights / Krumlov / Salzburg — cheapest good ones on Booking.com (3 Dec)
+    function bedRow(k) {
+      var low = tierKey === 'low';
+      if (k === 'pra5') return { c: ['🇨🇿 Prague · 5 nights (27 Dec – 1 Jan)', '🇨🇿 براغ · ٥ ليالي (٢٧ ديسمبر – ١ يناير)'], pick: TR().pra.short, p: TR().pra.total, real: true,
+        alt: ['Your plan choice above (see Check-in / out)', 'اختيار خطتك فوق (شوف تشيك إن / أوت)'], url: cities.pra.hw };
+      if (k === 'pra3') return { c: ['🇨🇿 Prague · 3 nights (27–30 Dec)', '🇨🇿 براغ · ٣ ليالي (٢٧–٣٠ ديسمبر)'],
+        pick: low ? ['Hostel Orange · dorm · 8.2 · 600 m from centre', 'هوستيل Orange · سرير مشترك · ٨٫٢ · ٦٠٠ م من وسط البلد'] : TR().pra.short,
+        p: low ? 139 : Math.round(TR().pra.total * 3 / 5), real: low,
+        alt: ['Hostel Downtown 8.5 (€145) · Sir Toby\'s 8.5 / Czech Inn 8.2 (€128, 2.5 km out) · Sophie\'s 8.6 (€147)', 'Hostel Downtown ٨٫٥ (١٤٥ €) · Sir Toby\'s ٨٫٥ / Czech Inn ٨٫٢ (١٢٨ €، ٢٫٥ كم بره) · Sophie\'s ٨٫٦ (١٤٧ €)'], url: U.bkPra3 };
+      if (k === 'kru') return { c: ['🏰 Český Krumlov · 2 nights (30 Dec – 1 Jan)', '🏰 كروملوف · ليلتين (٣٠ ديسمبر – ١ يناير)'],
+        pick: ['Hostel Merlin · dorm · 8.5 (1,190 reviews) · 100 m from centre', 'Hostel Merlin · سرير مشترك · ٨٫٥ (١١٩٠ تقييم) · ١٠٠ م من وسط البلد'], p: 40, real: true,
+        alt: ['Private room: Ubytování ABC 9.2 (€70, 1.5 km) · Penzion Na Louži 8.8 (€151, breakfast) · Hostel Postel 9.2 (€176)', 'أوضة لوحدك: Ubytování ABC ٩٫٢ (٧٠ €، ١٫٥ كم) · Penzion Na Louži ٨٫٨ (١٥١ €، بفطار) · Hostel Postel ٩٫٢ (١٧٦ €)'], url: U.bkKru };
+      return { c: ['🇦🇹 Salzburg · optional night (1–2 Jan)', '🇦🇹 سالزبورغ · ليلة اختيارية (١–٢ يناير)'],
+        pick: ['YoHo International Youth Hostel · dorm · 8.0 · 900 m from centre', 'YoHo International Youth Hostel · سرير مشترك · ٨٫٠ · ٩٠٠ م من وسط البلد'], p: 33, real: true, opt: true,
+        alt: ['Stadtalm Naturfreundehaus 7.5 (€41, on the Mönchsberg, great view) · The Keep Eco Rooms 7.4 (€75 twin)', 'Stadtalm Naturfreundehaus ٧٫٥ (٤١ €، فوق المونشسبيرج، منظر حلو) · The Keep Eco Rooms ٧٫٤ (٧٥ € أوضة)'], url: U.bkSzg };
+    }
+    function routeCost(k) {
+      var r = routes[k];
+      var tk = r.tickets.reduce(function (s, x) { return s + x[1]; }, 0);
+      var beds = TR().vie.total + r.beds.reduce(function (s, b) { var x = bedRow(b[0]); return s + (x.opt ? 0 : x.p); }, 0);
+      return { tk: tk, beds: beds, sum: tk + beds };
+    }
+    var guides = {
+      kru: { h: ['🏰 Český Krumlov in winter: what to do', '🏰 تشيسكي كروملوف في الشتا: تعمل إيه'], li: [
+        ['📷 Seminary Garden viewpoint (Seminární zahrada): the classic postcard view of the castle tower over the river bend. Free. Best 15:30–16:10.', '📷 منظر حديقة السيمينار (Seminární zahrada): منظر الكارت بوستال لبرج القلعة فوق لفة النهر. ببلاش. أحسن وقت ١٥:٣٠–١٦:١٠.'],
+        ['🏰 Castle courtyards and the Cloak Bridge (Plášťový most): free to walk. Castle interior tours are closed in winter (about 22 Dec – 2 Jan); the castle tower may open on some days: check on arrival.', '🏰 ساحات القلعة وجسر العباءة (Plášťový most): المشي ببلاش. جولات جوه القلعة مقفولة في الشتا (حوالي ٢٢ ديسمبر – ٢ يناير)؛ برج القلعة ممكن يفتح بعض الأيام: اسأل لما توصل.'],
+        ['🌉 Lazebnický bridge: view of the painted tower above the river. Main square (náměstí Svornosti), Latrán street, St. Vitus church.', '🌉 جسر لازيبنيتسكي: منظر البرج الملون فوق النهر. الميدان الرئيسي (náměstí Svornosti)، شارع لاتران، كنيسة سانت فيتوس.'],
+        ['🍽️ Halal: very little. Buy food in Prague before the bus (e.g. Istanbul Kebab, Jaffa) and check Google Maps "kebab" on arrival; fish or vegetarian in local restaurants.', '🍽️ حلال: قليل جدًا. اشتري أكل من براغ قبل الأتوبيس (زي Istanbul Kebab، Jaffa) ودوّر على "kebab" في جوجل ماب لما توصل؛ سمك أو نباتي في المطاعم المحلية.'],
+        ['🎆 NYE: no big official show; locals set off their own fireworks. Many restaurants close early, so book dinner or bring food.', '🎆 رأس السنة: مفيش عرض رسمي كبير؛ الناس بتولع صواريخ بنفسها. مطاعم كتير بتقفل بدري، فاحجز عشا أو خد أكل معاك.'],
+        ['🚶 The bus station is a 10–15 min walk from the old town (uphill on the way in). Cobblestones are slippery: shoes with grip.', '🚶 محطة الأتوبيس ١٠–١٥ دقيقة مشي من المدينة القديمة (طلوع وأنت داخل). الأرض حجر وبتزحلق: جزمة بتمسك.']] },
+      szg: { h: ['🇦🇹 Salzburg: what to know', '🇦🇹 سالزبورغ: تعرف إيه'], li: [
+        ['🎟️ Your Deutschlandticket covers DB regional trains (RE5 / Meridian) between München and Salzburg Hbf. Not Westbahn, Railjet or Salzburg city buses.', '🎟️ الدويتشلاند تيكت بيغطي قطارات DB الإقليمية (RE5 / Meridian) بين ميونخ ومحطة سالزبورغ. مش Westbahn ولا Railjet ولا أتوبيسات سالزبورغ.'],
+        ['📍 Walk Hbf → Old Town in ~20 min: Mirabell Gardens (fortress view), Makartsteg bridge, Getreidegasse, Mozart\'s birthplace, Cathedral, Residenzplatz Christmas market (open until 1 Jan, from 11:00).', '📍 مشي من المحطة للمدينة القديمة ~٢٠ دقيقة: حدائق ميرابل (منظر القلعة)، جسر ماكارتستيج، جيترايده جاسه، بيت موتسارت، الكاتدرائية، سوق الكريسماس في ريزيدنتس بلاتس (فاتح لحد ١ يناير، من ١١:٠٠).'],
+        ['🏯 Hohensalzburg Fortress by funicular: ~€18. Needs 1.5–2 h, so only if you have time.', '🏯 قلعة هوهنسالزبورغ بالتلفريك: ~١٨ €. محتاجة ساعة ونص لساعتين، فبس لو معاك وقت.'],
+        ['🍽️ Halal: döner places around the Hbf; ask before ordering.', '🍽️ حلال: محلات دونر حوالين المحطة؛ اسأل قبل ما تطلب.'],
+        ['💡 Honest tip: a Salzburg day trip on any weekend costs €0 for trains. No need to squeeze it into this trip.', '💡 نصيحة بصراحة: رحلة يوم لسالزبورغ في أي ويك إند تكلفة القطر فيها ٠ €. مش لازم تحشرها في الرحلة دي.']] }
+    };
+    var routeRules = { h: ['🛟 Rules so you don\'t get stuck', '🛟 قواعد عشان ما تتزنقش'], li: [
+      ['Be at the stop 15 min before a bus and 10 min before a train. FlixBus and RegioJet buses do not wait.', 'كن في المحطة قبل الأتوبيس بـ١٥ دقيقة وقبل القطر بـ١٠. فليكس باص وأتوبيسات RegioJet مش بتستنى.'],
+        ['Find the exact stop the night before (Google Maps + the ticket). Prague buses leave from Florenc or Na Knížecí.', 'اعرف المحطة بالظبط من الليلة اللي قبلها (جوجل ماب + التذكرة). أتوبيسات براغ بتطلع من Florenc أو Na Knížecí.'],
+        ['Keep 30+ min between connections (S6 → ICE). Never plan an arrival after 21:00.', 'خلي بين كل ركوبة والتانية ٣٠ دقيقة+ (S6 ← ICE). ما تخططش لوصول بعد ٢١:٠٠ أبدًا.'],
+        ['Late because of DB (20+ min expected)? The Sparpreis train binding is lifted: take the next train and show the delay.', 'اتأخرت بسبب DB (تأخير متوقع ٢٠ دقيقة+)؟ ربط التذكرة بالقطر بيتلغي: اركب اللي بعده ووريهم التأخير.'],
+        ['Missed it yourself? Do not panic: buy the next backup in the app. RegioJet and FlixBus usually have seats the same day.', 'فاتك بسببك؟ ما تتوترش: اشتري البديل اللي بعده من التطبيق. RegioJet وفليكس باص غالبًا فيهم أماكن نفس اليوم.'],
+        ['Tickets offline in the apps + screenshots, power bank, offline Google Maps for each city.', 'التذاكر أوفلاين في التطبيقات + سكرين شوت، باور بانك، جوجل ماب أوفلاين لكل مدينة.'],
+        ['25–26 Dec and 1 Jan are holidays: fewer trains and shops. Check your connection in the app the evening before.', '٢٥–٢٦ ديسمبر و١ يناير إجازات: قطارات ومحلات أقل. شوف رحلتك في التطبيق بالليل اللي قبلها.'],
+        ['Eat before every travel day and carry water and snacks.', 'كل قبل كل يوم سفر وخد مية وسناكس معاك.']] };
+    var cheapTips = { h: ['💸 How to get the cheapest prices', '💸 إزاي تجيب أرخص أسعار'], li: [
+      ['Trains and buses: book directly on DB, RegioJet, FlixBus, Westbahn. Omio / Trainline add fees.', 'القطارات والأتوبيسات: احجز من DB وRegioJet وفليكس باص وWestbahn على طول. Omio / Trainline بيزودوا رسوم.'],
+        ['Prices change by departure time: try 1–2 h earlier or later (e.g. RegioJet Vienna → Prague 19:15 bus is €15.90).', 'السعر بيتغير حسب الميعاد: جرب ساعة أو اتنين قبل أو بعد (مثلًا أتوبيس RegioJet فيينا ← براغ ١٩:١٥ بـ١٥٫٩٠ €).'],
+        ['Beds: Booking.com sorted by "Price (lowest first)" with free cancellation, then compare on Hostelworld and on the hostel\'s own site (often 5–10% cheaper).', 'السراير: Booking.com مترتب بـ"الأرخص الأول" مع إلغاء مجاني، وبعدين قارن على Hostelworld وعلى موقع الهوستيل نفسه (غالبًا أرخص ٥–١٠٪).'],
+        ['Book now with free cancellation, check again 1 week before; cancel and rebook if it got cheaper.', 'احجز دلوقتي بإلغاء مجاني، وبص تاني قبلها بأسبوع؛ لو رخص الغي واحجز من جديد.'],
+        ['City tax (€1–3 per night) is sometimes paid at check-in and not in the price.', 'ضريبة المدينة (١–٣ € في الليلة) أحيانًا بتدفعها في التشيك إن ومش في السعر.'],
+        ['Card machines asking "pay in EUR?" in Czechia: choose CZK (local currency) and let Revolut convert. Cheaper.', 'ماكينة الكارت بتسأل "تدفع باليورو؟" في التشيك: اختار CZK (العملة المحلية) وسيب Revolut يحوّل. أرخص.'],
+        ['Deutschlandticket covers the S6 and regional trains to Salzburg: €0.', 'الدويتشلاند تيكت بيغطي الـS6 والقطارات الإقليمية لسالزبورغ: ٠ €.']] };
+
+    function renderRoutes() {
+      var ar = lang === 'ar';
+      document.getElementById('nav-routes').textContent = ar ? 'اختار المسار' : 'Pick a route';
+      document.getElementById('routes-head').innerHTML = '<h2>' + (ar ? 'اختار مسارك: فين وإزاي تروح وترجع' : 'Pick your route: where to go and how to get there and back') + '</h2><p>' +
+        (ar ? 'كل الأسعار حقيقية واتشافت يوم ٣ ديسمبر (RegioJet، فليكس باص، Westbahn، DB، Booking.com). كل يوم سفر فيه ركوبة أساسية + وقت احتياطي + بدائل لو حاجة حصلت. سعر سرير فيينا بييجي من الخطة اللي اخترتها تحت. اضغط على مسار عشان تشوف تفاصيله.'
+           : 'All prices are real, checked on 3 Dec (RegioJet, FlixBus, Westbahn, DB, Booking.com). Every travel day has a main ride, spare time and backups if something goes wrong. The Vienna bed price comes from the plan you pick below. Click a route to see its details.') + '</p>';
+      var host = document.getElementById('route-cards'); host.replaceChildren();
+      ['A', 'B', 'C'].forEach(function (k) {
+        var r = routes[k], on = k === routeKey, c = routeCost(k);
+        var b = el('button', 'tier'); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+        b.innerHTML = '<span class="tn">' + esc(L(r.name)) + (r.rec ? ' <span class="badge">' + (ar ? 'ترشيحي' : 'My pick') + '</span>' : '') + '</span>' +
+          '<span class="tp">' + eur(Math.round(c.sum)) + '</span>' +
+          '<span class="small muted">' + (ar ? 'تذاكر + سراير' : 'tickets + beds') + ' · ' + esc(L(r.short)) + '</span>' +
+          '<ul><li>' + esc(L(r.tired)) + '</li><li>' + esc(L(r.worth)) + '</li></ul>' +
+          (on ? '<span class="sel">' + t('chosen') + '</span>' : '');
+        b.addEventListener('click', function () { routeKey = k; try { localStorage.setItem('trip-route', k); } catch (e) {} renderRoutes(); });
+        host.append(b);
+      });
+      var r = routes[routeKey], c = routeCost(routeKey);
+      var d = document.getElementById('route-detail'); d.replaceChildren();
+      // pros/cons + days
+      var top = el('div', 'grid-2 rt-gap');
+      top.innerHTML = '<div class="panel"><h3>' + (ar ? '🗓️ يوم بيوم' : '🗓️ Day by day') + '</h3><div class="rdays">' +
+        r.days.map(function (x) { return '<div class="rday"><b>' + x[0] + '</b><span>' + esc(L(x[1])) + '</span></div>'; }).join('') + '</div></div>' +
+        '<div class="panel"><h3>' + (ar ? '👍 مميزات' : '👍 Good') + '</h3><ul>' + r.pros.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul>' +
+        '<h3 style="margin-top:12px">' + (ar ? '👎 عيوب' : '👎 Not so good') + '</h3><ul>' + r.cons.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul></div>';
+      d.append(top);
+      // legs
+      var lp = el('div', 'panel rt-gap');
+      lp.innerHTML = '<h3>' + (ar ? '🚆 الرايح والجاي + البدائل' : '🚆 Getting there and back + backups') + '</h3>' +
+        r.legs.map(function (g) {
+          if (typeof g === 'string') g = LEG[g];
+          return '<div class="rleg"><div class="rl-h"><b>' + esc(L(g.d)) + '</b><b class="rl-p">' + eur(g.p) + '</b></div>' +
+            '<p class="rl-m">✅ ' + esc(L(g.main)) + ' · <a href="' + g.url + '" target="_blank" rel="noopener noreferrer">' + g.by + '</a> <span class="status">' + t('toBook') + '</span></p>' +
+            '<p class="small muted rl-b">⏱️ ' + esc(L(g.buf)) + '</p>' +
+            '<details class="more"><summary>' + (ar ? '🔁 لو حاجة حصلت: البدائل' : '🔁 If something goes wrong: backups') + '</summary><div class="inner"><ol class="small">' +
+              g.bk.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ol></div></details></div>';
+        }).join('');
+      d.append(lp);
+      // beds + cost
+      var bc = el('div', 'grid-2 rt-gap');
+      var bedsHtml = [{ c: ['🇦🇹 Vienna · 3 nights (24–27 Dec)', '🇦🇹 فيينا · ٣ ليالي (٢٤–٢٧ ديسمبر)'], pick: TR().vie.short, p: TR().vie.total, real: true, alt: ['From the plan you picked below', 'من الخطة اللي اخترتها تحت'], url: cities.vie.hw }]
+        .concat(r.beds.map(function (b) { return bedRow(b[0]); }))
+        .map(function (x) {
+          return '<div class="rbed"><div class="rl-h"><b>' + esc(L(x.c)) + '</b><b class="rl-p">' + eur(x.p) + (x.opt ? (ar ? ' (اختياري)' : ' (optional)') : '') + '</b></div>' +
+            '<span>' + esc(L(x.pick)) + ' ' + (x.real ? '<span class="status ok">' + t('realPrice') + '</span>' : '<span class="status est">' + t('est') + '</span>') + '</span>' +
+            '<p class="small muted" style="margin:4px 0 0">' + (ar ? 'بدائل: ' : 'Other options: ') + esc(L(x.alt)) + ' · <a href="' + x.url + '" target="_blank" rel="noopener noreferrer">' + (ar ? 'افتح البحث' : 'Open search') + '</a></p></div>';
+        }).join('');
+      var costRows = r.tickets.map(function (x) { return '<tr><td>' + esc(L(x[0])) + '</td><td class="num">' + eur(x[1]) + '</td></tr>'; }).join('') +
+        '<tr><td><b>' + (ar ? 'التذاكر' : 'Tickets') + '</b></td><td class="num"><b>' + eur(c.tk) + '</b></td></tr>' +
+        '<tr><td><b>' + (ar ? 'السراير' : 'Beds') + '</b> <span class="small muted">(' + esc(L(TR().name)) + ')</span></td><td class="num"><b>' + eur(c.beds) + '</b></td></tr>' +
+        '<tr class="total"><td><b>' + (ar ? 'تذاكر + سراير' : 'Tickets + beds') + '</b></td><td class="num"><b>' + eur(c.sum) + '</b></td></tr>';
+      bc.innerHTML = '<div class="panel"><h3>' + (ar ? '🛏️ السراير (أرخص حاجة كويسة لقيتها)' : '🛏️ Beds (cheapest good ones found)') + '</h3>' + bedsHtml +
+        '<p class="small muted" style="margin:8px 0 0">' + (ar ? 'أسعار Booking.com يوم ٣ ديسمبر لشخص واحد، إجمالي كل الليالي. بتغلى كل ما الكريسماس يقرب. أنت اللي بتحجز.' : 'Booking.com prices on 3 Dec for 1 adult, total for all nights. They rise as Christmas gets closer. You make the bookings yourself.') + '</p></div>' +
+        '<div class="panel"><h3>' + (ar ? '💶 التكلفة' : '💶 Cost') + '</h3><table class="rcost">' + costRows + '</table>' +
+        '<p class="small muted" style="margin:8px 0 0">' + (ar ? 'الأكل والمزارات والمواصلات جوه المدن والاحتياطي تقريبًا نفس الحاجة في كل المسارات (شوف الميزانية تحت).' : 'Food, sights, city transport and buffer are about the same for every route (see Budget below).') + '</p></div>';
+      d.append(bc);
+      // guides
+      var gs = [];
+      if (routeKey !== 'B') gs.push(guides.kru);
+      if (routeKey === 'C') gs.push(guides.szg);
+      gs.push(routeRules, cheapTips);
+      var gw = el('div', 'cards-3 rt-gap');
+      gw.innerHTML = gs.map(function (g) { return '<div class="panel"><h3>' + esc(L(g.h)) + '</h3><ul class="small">' + g.li.map(function (x) { return '<li>' + esc(L(x)) + '</li>'; }).join('') + '</ul></div>'; }).join('');
+      d.append(gw);
+      var note = el('p', 'small muted rt-gap', ar
+        ? '📌 أقسام فيينا وبراغ تحت فيها كل يوم بالتفصيل (خريطة، مواعيد، أكل). لو اخترت A أو C: استخدم أيام براغ ٤–٦ (٢٧–٢٩ ديسمبر) واتجاهل ٣٠ ديسمبر – ١ يناير في قسم براغ.'
+        : '📌 The Vienna and Prague sections below have every day in detail (map, times, food). If you pick A or C: use Prague days 27–29 Dec and ignore 30 Dec – 1 Jan in the Prague section.');
+      d.append(note);
+    }
+
+    function render() {
+      renderStatic(); renderTiers(); renderKpis(); renderStrip(); renderLegs(); renderLengths(); renderOverviewMap(); renderStays();
+      renderCity('vie'); renderCity('pra'); renderBudget(); renderSteps(); renderResearch(); renderTips(); renderRanking(); renderApps(); renderRestaurants(); renderRoutes();
+    }
+
+    document.getElementById('language').addEventListener('click', function () {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('trip-lang', lang); } catch (e) {}
+      render();
+    });
+
+    buildCitySection('vie'); buildCitySection('pra');
+    render();
+  })();
+  </script>
+</body>
+</html>

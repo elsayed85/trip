@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Winter Trip Plan</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #15323a; --muted: #516771; --bg: #f2f6f5; --surface: #fff;
+      --deep: #0d3940; --line: #d8e4e2;
+      --vie: #f8cfbb; --vie-ink: #713c27; --vie-strong: #c2562d;
+      --pra: #a9e9dc; --pra-ink: #075448; --pra-strong: #0b7780;
+      --travel: #5b68cf; --radius: 16px; --curve: cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Cairo, system-ui, sans-serif; font-size: 16px; line-height: 24px; min-height: 100vh; display: flex; flex-direction: column; }
+    button { font: inherit; cursor: pointer; }
+    a { color: #095f69; }
+    :focus-visible { outline: 3px solid #596bd7; outline-offset: 3px; }
+    h1, h2, h3 { margin: 0; text-wrap: balance; }
+    .wrap { width: min(980px, calc(100% - 32px)); margin-inline: auto; }
+
+    header { background: var(--deep); color: #fff; padding: 24px 0 72px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .brand { color: #fff; font-weight: 700; }
+    .language { border: 1px solid #a5c5c5; background: #174a51; color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+    .language:hover { background: #22616a; }
+    .hero h1 { font-size: 36px; line-height: 44px; font-weight: 600; }
+    .hero p { color: #d9e9e7; margin: 12px 0 0; max-width: 680px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .chip { background: #1e555e; color: #eaf8f7; padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+
+    main { flex: 1; margin-top: -44px; padding-bottom: 48px; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; text-decoration: none; color: var(--ink); transition: transform 300ms var(--curve), box-shadow 300ms var(--curve); }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px #123b3b22; }
+    .card.vie { border-top: 6px solid var(--vie-strong); }
+    .card.pra { border-top: 6px solid var(--pra-strong); }
+    .icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
+    .vie .icon { background: var(--vie); }
+    .pra .icon { background: var(--pra); }
+    .card h2 { font-size: 22px; line-height: 30px; font-weight: 700; }
+    .card p { margin: 8px 0 0; color: var(--muted); }
+    .card ul { margin: 16px 0 0; padding-inline-start: 20px; font-size: 14px; line-height: 22px; }
+    .card li { margin-bottom: 4px; }
+    .go { margin-top: auto; padding-top: 20px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+    .vie .go { color: var(--vie-strong); }
+    .pra .go { color: var(--pra-strong); }
+    .go .arr { transition: transform 300ms var(--curve); }
+    .card:hover .go .arr { transform: translateX(4px); }
+    [dir="rtl"] .go .arr { transform: scaleX(-1); }
+    [dir="rtl"] .card:hover .go .arr { transform: scaleX(-1) translateX(4px); }
+
+    .tip { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; color: var(--muted); font-size: 14px; line-height: 21px; }
+    .tip b { color: var(--ink); }
+    footer { padding: 16px 0 32px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    @media (max-width: 720px) {
+      .cards { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; line-height: 36px; }
+      header { padding-bottom: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <span class="brand" data-t="brand"></span>
+        <button id="language" class="language" type="button"></button>
+      </div>
+      <div class="hero">
+        <h1 data-t="hero"></h1>
+        <p data-t="sub"></p>
+        <div class="chips">
+          <span class="chip" data-t="chip1"></span>
+          <span class="chip" data-t="chip2"></span>
+          <span class="chip" data-t="chip3"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="cards">
+      <a class="card vie" href="vienna-prague-trip.html">
+        <div class="icon" aria-hidden="true">🗓️</div>
+        <h2 data-t="c1t"></h2>
+        <p data-t="c1d"></p>
+        <ul data-t="c1l"></ul>
+        <span class="go"><span data-t="open"></span><span class="arr" aria-hidden="true">→</span></span>
+      </a>
+      <a class="card pra" href="trip-roadmap.html">
+        <div class="icon" aria-hidden="true">🗺️</div>
+        <h2 data-t="c2t"></h2>
+        <p data-t="c2d"></p>
+        <ul data-t="c2l"></ul>
+        <span class="go"><span data-t="open"></span><span class="arr" aria-hidden="true">→</span></span>
+      </a>
+    </div>
+    <div class="tip" data-t="tip"></div>
+  </main>
+
+  <footer data-t="foot"></footer>
+
+  <script>
+    var T = {
+      en: {
+        brand: 'Winter trip planner',
+        hero: 'Vienna 🇦🇹 + Prague 🇨🇿<br>24 December – 1 January',
+        sub: 'Everything for the trip in two pages: the big-picture plan with routes, stays and maps, and the step-by-step roadmap for each day.',
+        chip1: '8 nights · 9 days · solo', chip2: 'Trains & RegioJet only', chip3: 'Total ≈ €785',
+        c1t: 'Trip plan', c1d: 'The overview: compare routes, see the calendar, the stays and the map of each city.',
+        c1l: '<li>3 route options with costs</li><li>Calendar strip and city maps</li><li>Stays, check-in / check-out</li><li>Day-by-day sights in Vienna and Prague</li>',
+        c2t: 'Day-by-day roadmap', c2d: 'Every step from leaving Tutzing to getting home, with times, places, costs and backups.',
+        c2l: '<li>Timeline for every day</li><li>Tap a place to open Google Maps</li><li>Budget per day and in total</li><li>What to do if something goes wrong</li>',
+        open: 'Open', tip: '<b>Tip:</b> add this page to your phone home screen for quick access during the trip.',
+        foot: 'Winter trip 2026 · Vienna + Prague', toggle: 'عربي'
+      },
+      ar: {
+        brand: 'مخطط رحلة الشتاء',
+        hero: 'فيينا 🇦🇹 + براغ 🇨🇿<br>٢٤ ديسمبر – ١ يناير',
+        sub: 'كل حاجة عن الرحلة في صفحتين: الخطة العامة بالمسارات والإقامة والخرائط، وخريطة الطريق خطوة بخطوة لكل يوم.',
+        chip1: '٨ ليالي · ٩ أيام · لوحدك', chip2: 'قطارات وRegioJet بس', chip3: 'الإجمالي ≈ ٧٨٥ €',
+        c1t: 'خطة الرحلة', c1d: 'النظرة العامة: قارن المسارات، شوف التقويم، الإقامة وخريطة كل مدينة.',
+        c1l: '<li>٣ مسارات بالتكلفة</li><li>شريط التقويم وخرايط المدن</li><li>الإقامة، الدخول والخروج</li><li>الأماكن يوم بيوم في فيينا وبراغ</li>',
+        c2t: 'خريطة الطريق يوم بيوم', c2d: 'كل خطوة من الخروج من توتسينج لحد الرجوع البيت، بالمواعيد والأماكن والتكلفة والبدائل.',
+        c2l: '<li>جدول زمني لكل يوم</li><li>دوس على أي مكان يفتح في Google Maps</li><li>الميزانية لكل يوم والإجمالي</li><li>تعمل إيه لو حاجة باظت</li>',
+        open: 'افتح', tip: '<b>نصيحة:</b> ضيف الصفحة دي على الشاشة الرئيسية في موبايلك عشان توصل للخطة بسرعة وانت مسافر.',
+        foot: 'رحلة الشتاء ٢٠٢٦ · فيينا + براغ', toggle: 'English'
+      }
+    };
+
+    var lang = 'en';
+    try { lang = localStorage.getItem('trip-index-lang') || 'en'; } catch (e) {}
+
+    function render() {
+      var d = T[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = d[el.dataset.t]; });
+      document.getElementById('language').textContent = d.toggle;
+    }
+
+    document.getElementById('language').addEventListener('click', function () {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('trip-index-lang', lang); } catch (e) {}
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
