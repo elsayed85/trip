@@ -39,6 +39,7 @@
     .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; text-decoration: none; color: var(--ink); transition: transform 300ms var(--curve), box-shadow 300ms var(--curve); }
     .card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px #123b3b22; }
+    .card.daybook { grid-column: 1 / -1; }
     .card.vie { border-top: 6px solid var(--vie-strong); }
     .card.pra { border-top: 6px solid var(--pra-strong); }
     .icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
@@ -88,6 +89,11 @@
 
   <main class="wrap">
     <div class="cards">
+      <a class="card pra daybook" href="prague/">
+        <h2 data-t="daybookTitle">Prague Daybook · 26–29 December</h2>
+        <p data-t="daybookDescription">Open the Arabic guide to daily routes, offline maps, restaurant menus and tickets.</p>
+        <span class="go"><span data-t="daybookOpen">Open Prague Daybook</span><span class="arr" aria-hidden="true">→</span></span>
+      </a>
       <a class="card vie" href="vienna-prague-trip.html">
         <div class="icon" aria-hidden="true">🗓️</div>
         <h2 data-t="c1t"></h2>
@@ -113,7 +119,8 @@
       en: {
         brand: 'Winter trip planner',
         hero: 'Vienna 🇦🇹 + Prague 🇨🇿<br>24 December – 1 January',
-        sub: 'Everything for the trip in two pages: the big-picture plan with routes, stays and maps, and the step-by-step roadmap for each day.',
+        sub: 'Explore the Vienna and Prague winter itinerary, or open the separate Prague Daybook for 26–29 December.',
+        daybookTitle: 'Prague Daybook · 26–29 December', daybookDescription: 'An Arabic guide to daily routes, offline maps, restaurant menus and tickets.', daybookOpen: 'Open Prague Daybook',
         chip1: '8 nights · 9 days · solo', chip2: 'Trains & RegioJet only', chip3: 'Total ≈ €785',
         c1t: 'Trip plan', c1d: 'The overview: compare routes, see the calendar, the stays and the map of each city.',
         c1l: '<li>3 route options with costs</li><li>Calendar strip and city maps</li><li>Stays, check-in / check-out</li><li>Day-by-day sights in Vienna and Prague</li>',
@@ -125,7 +132,8 @@
       ar: {
         brand: 'مخطط رحلة الشتاء',
         hero: 'فيينا 🇦🇹 + براغ 🇨🇿<br>٢٤ ديسمبر – ١ يناير',
-        sub: 'كل حاجة عن الرحلة في صفحتين: الخطة العامة بالمسارات والإقامة والخرائط، وخريطة الطريق خطوة بخطوة لكل يوم.',
+        sub: 'هنا خطة رحلة فيينا وبراغ الشتوية، ودليل أيام براج المنفصل لرحلة ٢٦–٢٩ ديسمبر.',
+        daybookTitle: 'أيام براج · ٢٦–٢٩ ديسمبر', daybookDescription: 'مشاوير كل يوم خطوة بخطوة، مع الخرائط والمنيو والأسعار وتذاكر الأماكن.', daybookOpen: 'افتح أيام براج',
         chip1: '٨ ليالي · ٩ أيام · لوحدك', chip2: 'قطارات وRegioJet بس', chip3: 'الإجمالي ≈ ٧٨٥ €',
         c1t: 'خطة الرحلة', c1d: 'النظرة العامة: قارن المسارات، شوف التقويم، الإقامة وخريطة كل مدينة.',
         c1l: '<li>٣ مسارات بالتكلفة</li><li>شريط التقويم وخرايط المدن</li><li>الإقامة، الدخول والخروج</li><li>الأماكن يوم بيوم في فيينا وبراغ</li>',
