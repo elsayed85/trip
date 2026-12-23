@@ -1,5 +1,5 @@
 // Only the two public trip resources explicitly saved from the guide.
-const pack='prague-companion-easy-v1',base=self.registration.scope;
+const pack='prague-companion-review-v2',base=self.registration.scope;
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
@@ -9,7 +9,7 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
  const cached=await caches.match(key,{cacheName:pack}).catch(()=>null);
  if(!cached)return fetch(req);
- if(!u.search||u.search==='?v=move1')return cached;
+ if(!u.search||u.search==='?v=review23')return cached;
  try{let live=await fetch(req);return live.ok?live:cached}catch{return cached}
  })())
 });
