@@ -1727,7 +1727,7 @@ const isSite=location.protocol==='https:'||location.hostname==='localhost'||loca
 const packName='prague-companion-explore-v12';
 function offlineControl(){
  if(!isSite||!('serviceWorker' in navigator)||!window.caches)return '';
- return `<details class="saveguide"><summary>${I('map')} احفظ الدليل من غير نت</summary><p>بيحفظ الخطة والصور والخرائط على المتصفح ده (حوالي ٣٦ ميجا). المواعيد المباشرة واتجاهات جوجل محتاجة نت. افتح نفس الرابط في نفس المتصفح. لو أضفته للشاشة الرئيسية افتحه من الأيقونة واحفظه هناك.</p><div class="act">${btn('احفظ على الجهاز','saveTrip()','map','btn')}${btn('امسح النسخة','removeTrip()','close','soft')}</div><p id="packStatus" role="status"></p></details>`
+ return `<details class="saveguide"><summary>${I('map')} احفظ الدليل من غير نت</summary><p>بيحفظ الخطة والصور والخرائط على المتصفح ده (حوالي ٤٢ ميجا). المواعيد المباشرة واتجاهات جوجل محتاجة نت. افتح نفس الرابط في نفس المتصفح. لو أضفته للشاشة الرئيسية افتحه من الأيقونة واحفظه هناك.</p><div class="act">${btn('احفظ على الجهاز','saveTrip()','map','btn')}${btn('امسح النسخة','removeTrip()','close','soft')}</div><p id="packStatus" role="status"></p></details>`
 }
 async function packStatus(){
  const node=$('packStatus');if(!node)return;
@@ -3031,7 +3031,7 @@ function xPanel(a){
  let m=a.chosen;
  const tips={all:xTip[day],see:'اختار رقم عشان تشوف صورة المكان وموعد الخروج والتذاكر.',eat:(day===29?'الرجوع أهم. مع الشنط خليك في طريق فلورنس. ':'')+'اللي له رقم داخل الخطة. الباقي بدائل وممكن تحتاج لفة. اتأكد من الحلال والفتح قبل ما تروح.',walk:'أهم أسماء اللافتات بالترتيب. المسافات تقريبية على الخط المرسوم. اضغط على مشوار لتكبيره.',ride:'دي مواعيد الخطة. راجع المغادرة الفعلية من زر «المغادرات» قبل الركوب.'};
  let rows=a.shown.map((v,j)=>`<button class="xRow" onclick="xPick('${v.id}')"><span class="xNo" style="background:${v.color||xCols[v.kind]}">${v.num||(v.p?j+1:I(v.kind==='eat'?'food':'home'))}</span>${xPhoto(v)}<span class="xName"><strong>${v.title}</strong><bdi dir="ltr">${v.sub||''}</bdi></span><span class="xWhen">${v.when?T(v.when):'اختياري'}${v.dist?'<small>≈ '+v.dist+' م</small>':''}</span></button>`).join('');
- let body=`<div class="xIntro"><h3>${xTheme[day]}</h3><p>${tips[a.filter]}</p></div>${rows||'<p>مفيش محطات من النوع ده في الخطة.</p>'}<div class="xLinks">${a.filter==='eat'?openBtn('food','كل المطاعم والتوصيل','food','btn'):openBtn('route','الخطة بالساعات','route','btn')}${openBtn('library','الكتالوجات','map','soft')}</div>`;
+ let body=`<div class="xIntro"><h3>${xTheme[day]}</h3><p>${tips[a.filter]}</p></div>${rows||'<p>مفيش محطات من النوع ده في الخطة.</p>'}<div class="xLinks">${a.filter==='eat'?openBtn('food','كل المطاعم والتوصيل','food','btn'):openBtn('route','الخطة بالساعات','route','btn')}${openBtn('library','الكتالوجات','map','soft')}</div>${offlineControl()}`;
  if(m){
   let {v,e,r,p,t,sub}=m,desc='',act='',head=m.title;
   if(v){
@@ -3057,7 +3057,7 @@ function xPanel(a){
   if(m.id==='shop')act+=openBtn('food','خيارات الأكل','food','soft');
   body=`<button class="xBack" onclick="xUnpick()">${I('back')} رجوع للقائمة</button><div class="xDetail"><div>${xPhoto(m)}<h3>${head}</h3><bdi dir="ltr">${sub||''}</bdi></div><div class="xLinks">${act}</div><p>${desc}</p></div>`
  }
- $('xPanel').innerHTML=body
+ $('xPanel').innerHTML=body;if(!m)packStatus()
 }
 
 function pulseLoop(){if(!document.hidden){drawMonitor();background()}}
