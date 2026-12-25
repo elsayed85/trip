@@ -1,5 +1,5 @@
 // Only the two public trip resources explicitly saved from the guide.
-const pack='prague-companion-near-v14',base=self.registration.scope;
+const pack='prague-companion-routes-v15',base=self.registration.scope;
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
@@ -9,7 +9,7 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
  const cached=await caches.match(key,{cacheName:pack}).catch(()=>null);
  if(!cached)return fetch(req);
- if(!u.search||u.search==='?v=around5')return cached;
+ if(!u.search||u.search==='?v=routes6')return cached;
  try{let live=await fetch(req);return live.ok?live:cached}catch{return cached}
  })())
 });
